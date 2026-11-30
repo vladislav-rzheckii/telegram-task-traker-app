@@ -149,7 +149,7 @@ h1 { font-family: var(--font-display); font-weight: 600; font-size: 20px; letter
   background: var(--surface); border-top: 1px solid var(--line);
   padding: 0 max(16px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(16px, env(safe-area-inset-left, 0px));
 }
-.bnav-in { max-width: 480px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); height: var(--nav-h); }
+.bnav-in { max-width: 480px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); height: var(--nav-h); }
 .tab {
   border: 0; background: transparent; padding: 0; min-width: 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
@@ -514,6 +514,69 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
 .btn.her { background: var(--her); color: var(--on-bright); }
 .linkbox { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 13px; word-break: break-all; user-select: all; text-align: left; }
 .who-line { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--fg); }
+
+/* Вишлист: Подарки, Посмотреть, Вместе */
+.wl-chips { margin-top: 12px; }
+.wl-lock { display: flex; gap: 9px; align-items: flex-start; font-size: 12.5px; color: var(--muted); border: 1px dashed var(--line); border-radius: 12px; padding: 9px 11px; margin-top: 10px; }
+.wl-lock .ic { width: 15px; height: 15px; flex: none; margin-top: 1px; }
+.wl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.wl-tile { position: relative; display: grid; gap: 6px; align-content: start; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 8px; min-width: 0; }
+.wl-thumb { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; font-size: 24px; flex: none; overflow: hidden; color: var(--muted); background: color-mix(in srgb, var(--her) 14%, var(--surface)); }
+.wl-thumb.w { background: color-mix(in srgb, var(--him) 14%, var(--surface)); }
+.wl-thumb.t { background: color-mix(in srgb, var(--both) 14%, var(--surface)); }
+.wl-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wl-thumb.tile { width: 100%; height: auto; aspect-ratio: 1 / .85; font-size: 40px; }
+.wl-thumb.hero { width: 100%; height: 200px; font-size: 72px; border-radius: 16px; }
+.wl-thumb.big { width: 64px; height: 64px; }
+.wl-thumb .ic { width: 24px; height: 24px; }
+.wl-av, .wl-dep .av { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 600; color: var(--on-bright); flex: none; }
+.wl-av { position: absolute; top: 14px; left: 14px; box-shadow: 0 0 0 2px var(--surface); }
+.wl-res { position: absolute; top: 13px; right: 13px; display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 3px 8px; font-size: 11.5px; font-weight: 600; background: var(--her); color: var(--on-bright); }
+.wl-res .ic { width: 12px; height: 12px; }
+.wl-rt { display: block; font-weight: 500; font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; }
+.wl-tile .meta, .wl-rb .meta, .wl-sheet .meta { margin-top: 0; }
+.wl-price { color: var(--fg); font-weight: 600; }
+.wl-hearts { display: inline-flex; gap: 1px; color: var(--her); }
+.wl-hearts .ic { width: 12px; height: 12px; }
+.wl-hearts .off { color: var(--line); }
+.wl-list { display: grid; gap: 8px; }
+.wl-row { display: flex; gap: 11px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; min-width: 0; }
+.wl-row.done { opacity: .72; }
+.wl-rb { flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: 0; display: grid; gap: 4px; }
+.wl-give { flex: none; border: 1px solid var(--her); color: var(--her); background: transparent; border-radius: 999px; padding: 6px 11px; font-size: 12.5px; font-weight: 600; display: inline-flex; gap: 5px; align-items: center; }
+.wl-give .ic, .wl-row .pill .ic { width: 13px; height: 13px; }
+.wl-row .pill { flex: none; }
+.wl-both { color: var(--both); font-weight: 500; }
+.wl-stars { color: var(--both); letter-spacing: 1px; }
+.wl-bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.wl-bar > i { display: block; height: 100%; background: var(--both); border-radius: 3px; }
+.wl-dice { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--accent); border-radius: var(--r); padding: 12px 14px; margin-top: 12px; }
+.wl-dice .e { font-size: 26px; line-height: 1; }
+.wl-dice b { display: block; font-weight: 600; }
+.wl-dice small { color: var(--muted); font-size: 12.5px; }
+.wl-goal { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px; display: grid; gap: 9px; min-width: 0; }
+.wl-goal.done { opacity: .72; }
+.wl-goal-h { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; background: none; border: 0; padding: 0; min-width: 0; }
+.wl-goal-h .wl-rb { gap: 2px; }
+.wl-sub { color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere; }
+.wl-stat { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--muted); }
+.wl-stat b { color: var(--fg); }
+.wl-acts { display: flex; gap: 6px; flex-wrap: wrap; }
+.wl-dtitle { font-family: var(--font-display); font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+.wl-note-t { font-size: 14px; color: var(--fg); overflow-wrap: anywhere; }
+.wl-btns { display: grid; gap: 8px; }
+.wl-b { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.wl-b .ic { width: 17px; height: 17px; }
+.wl-danger { color: var(--danger) !important; }
+.wl-photo-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.wl-rate { display: flex; gap: 2px; }
+.wl-rate button { border: 0; background: none; font-size: 30px; color: var(--line); padding: 0 2px; line-height: 1; }
+.wl-rate button.on { color: var(--both); }
+.wl-deps { display: grid; gap: 8px; }
+.wl-dep { display: flex; align-items: center; gap: 10px; font-size: 14px; min-width: 0; }
+.wl-dep .dt { color: var(--muted); font-size: 12.5px; }
+.wl-dep .amt { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+.priv { color: var(--her); }
 </style>
 
 <div class="app" id="app">
@@ -864,7 +927,8 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
     { k: 'list', t: 'Задачи', i: navIcon('<path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.4 1.4L7 5M3.5 12l1.4 1.4L7 11M3.5 18l1.4 1.4L7 17"/>') },
     { k: 'cal', t: 'Календарь', i: navIcon('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>') },
     { k: 'inbox', t: 'Backlog', i: navIcon('<path d="M3.5 13.5l2.2-7A2 2 0 017.6 5h8.8a2 2 0 011.9 1.5l2.2 7"/><path d="M3.5 13.5V18a2 2 0 002 2h13a2 2 0 002-2v-4.5h-5.5a3 3 0 01-3 2.5h-1a3 3 0 01-3-2.5z"/>') },
-    { k: 'lists', t: 'Списки', i: navIcon('<path d="M3.5 7a2 2 0 012-2H10l2 2.5h6.5a2 2 0 012 2V17a2 2 0 01-2 2h-13a2 2 0 01-2-2z"/>') }
+    { k: 'lists', t: 'Списки', i: navIcon('<path d="M3.5 7a2 2 0 012-2H10l2 2.5h6.5a2 2 0 012 2V17a2 2 0 01-2 2h-13a2 2 0 01-2-2z"/>') },
+    { k: 'wish', t: 'Вишлист', i: navIcon('<path d="M19.5 12v7.5a1 1 0 01-1 1h-13a1 1 0 01-1-1V12"/><rect x="3" y="7.5" width="18" height="4.5" rx="1"/><path d="M12 7.5v13M12 7.5H8.2a2.2 2.2 0 110-4.4c2.5 0 3.8 4.4 3.8 4.4zM12 7.5h3.8a2.2 2.2 0 100-4.4c-2.5 0-3.8 4.4-3.8 4.4z"/>') }
   ];
   function renderHeader() {
     renderTheme();
@@ -890,7 +954,7 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
 
     var box = document.getElementById('chips');
     box.textContent = '';
-    box.hidden = tab === 'lists' || tab === 'habits';
+    box.hidden = tab === 'lists' || tab === 'habits' || tab === 'wish';
     if (listFilter) {
       var L = listById(listFilter);
       var lc = el('button', 'chip list-on');
@@ -911,7 +975,7 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
       c.addEventListener('click', function () { filter = d.k; renderAll(); });
       box.appendChild(c);
     });
-    document.getElementById('dock').hidden = tab === 'lists' || tab === 'habits';
+    document.getElementById('dock').hidden = tab === 'lists' || tab === 'habits' || (tab === 'wish' && wlMissing);
   }
 
   /* Строка задачи */
@@ -944,6 +1008,7 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
     who.appendChild(el('span', 'dot ' + t.who));
     who.appendChild(document.createTextNode(NAMES[t.who]));
     meta.appendChild(who);
+    if (t.priv) meta.appendChild(metaItem('priv', IC2.lock, 'Видна только вам'));
     if (showDate && t.date) meta.appendChild(el('span', 'late-date', shortDate(t.date)));
     if (t.time) meta.appendChild(el('span', null, t.time));
     if (t.prio) meta.appendChild(metaItem('pr p' + t.prio, IC.flag, PRIO_NAMES[t.prio]));
@@ -1474,6 +1539,7 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
     else if (tab === 'cal') renderCal(main);
     else if (tab === 'inbox') renderInbox(main);
     else if (tab === 'lists') renderLists(main);
+    else if (tab === 'wish') renderWish(main);
     else renderHabits(main);
     if (pendingFocus) {
       var e = document.querySelector('[data-focus="' + pendingFocus + '"]');
@@ -1600,15 +1666,18 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
       prio: row.prio, list: row.list_id || '',
       rep: row.rep_unit ? { unit: row.rep_unit, every: row.rep_every } : null,
       done: row.done, doneAt: row.done_at || '', lastDone: row.last_done || '',
-      subs: row.subs || [], comments: comms || [], thanks: row.thanks || []
+      subs: row.subs || [], comments: comms || [], thanks: row.thanks || [], priv: !!row.private
     };
   }
   function taskPayload(t) {
-    return {
+    var p = {
       title: t.title, who: t.who, due_date: t.date || null, due_time: t.time || null, prio: t.prio,
       list_id: t.list || null, rep_unit: t.rep ? t.rep.unit : null, rep_every: t.rep ? t.rep.every : 1,
       done: !!t.done, last_done: t.lastDone || null, subs: t.subs, thanks: t.thanks
     };
+    // Колонка private есть только после миграции 0003, поэтому шлём её лишь для личных задач
+    if (t.priv) p.private = true;
+    return p;
   }
   async function loadAll() {
     var res = await Promise.all([
@@ -1626,6 +1695,7 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
     snap = {}; listSnap = {};
     tasks.forEach(function (t) { snap[t.id] = JSON.stringify(taskPayload(t)); });
     lists.forEach(function (l) { listSnap[l.id] = 1; });
+    try { await wlLoad(); } catch (e) { console.error(e); }
   }
 
   /* Запись: сравниваем состояние с последним сохранённым и отправляем разницу */
@@ -1693,12 +1763,12 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
     if (!ready) return;
     if (inflight > 0) { scheduleReload(600); return; }
     var a = document.activeElement;
-    if ((a && a.tagName === 'INPUT' && a.value) || !scrim.hidden || settingsEl) { scheduleReload(2500); return; }
+    if ((a && a.tagName === 'INPUT' && a.value) || !scrim.hidden || settingsEl || wlSheet) { scheduleReload(2500); return; }
     try { await loadAll(); renderAll(); } catch (e) { console.error(e); }
   }
   function startRealtime() {
     var ch = sb.channel('nashi-dela');
-    ['tasks', 'comments', 'lists'].forEach(function (tb) {
+    ['tasks', 'comments', 'lists', 'wishes', 'watch_items', 'goals', 'goal_deposits'].forEach(function (tb) {
       ch.on('postgres_changes', { event: '*', schema: 'public', table: tb }, function () { scheduleReload(); });
     });
     ch.on('postgres_changes', { event: '*', schema: 'public', table: 'members' }, async function () {
@@ -2097,7 +2167,7 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
   }
   function closeSheet() { scrim.hidden = true; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
 
-  document.getElementById('add').addEventListener('click', function () { openSheet(null); });
+  document.getElementById('add').addEventListener('click', function () { if (tab === 'wish') { wlAdd(); return; } openSheet(null); });
   document.getElementById('close').addEventListener('click', closeSheet);
   fSave.addEventListener('click', saveForm);
   scrim.addEventListener('click', function (e) { if (e.target === scrim) closeSheet(); });
@@ -2135,6 +2205,709 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
     closeSheet();
     renderAll();
     toast(wasEdit ? 'Изменения сохранены' : 'Задача добавлена', null);
+  }
+
+  /* ======================= Вишлист: Подарки, Посмотреть, Вместе =======================
+     Пишем в базу сразу при каждом действии (без снимков, как у задач) и обновляем локальную копию.
+     Брони подарков (wish_reservations) видит только даритель: так работает тайна подарка. */
+  var W = { wishes: [], watch: [], goals: [], deposits: [] };
+  var myRes = {}, photoUrl = {}, wlMissing = false, wlSheet = null;
+  var wlSeg = 'gifts', wlWho = 'all', wlKind = 'all';
+  var WANT = ['', 'Было бы мило', 'Хочу', 'Мечтаю'];
+  var KIND = { film: 'Фильм', series: 'Сериал' };
+  var HEART_F = '<svg class="ic" viewBox="0 0 24 24"><path fill="currentColor" d="M12 20s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.5-7 10-7 10z"/></svg>';
+  var IC2 = {
+    gift: svg('<path d="M19.5 12v7.5a1 1 0 01-1 1h-13a1 1 0 01-1-1V12"/><rect x="3" y="7.5" width="18" height="4.5" rx="1"/><path d="M12 7.5v13M12 7.5H8.2a2.2 2.2 0 110-4.4c2.5 0 3.8 4.4 3.8 4.4zM12 7.5h3.8a2.2 2.2 0 100-4.4c-2.5 0-3.8 4.4-3.8 4.4z"/>'),
+    lock: svg('<rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>'),
+    link: svg('<path d="M10 14a4.5 4.5 0 006.4.4l3-3a4.5 4.5 0 00-6.4-6.4l-1.5 1.5"/><path d="M14 10a4.5 4.5 0 00-6.4-.4l-3 3a4.5 4.5 0 006.4 6.4l1.5-1.5"/>'),
+    coin: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M9.6 9.8h3.6a1.4 1.4 0 010 2.8h-2.4a1.4 1.4 0 000 2.8h3.7"/>'),
+    camera: svg('<path d="M4 8.5A1.5 1.5 0 015.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0120 8.5v9a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 17.5z"/><circle cx="12" cy="13" r="3.5"/>'),
+    play: svg('<circle cx="12" cy="12" r="8.5"/><path d="M10 8.5l5 3.5-5 3.5z"/>'),
+    task: svg('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>')
+  };
+
+  function memberSlot(id) {
+    if (me && id === me.member_id) return me.slot;
+    if (me && me.partner && id === me.partner.id) return me.partner.slot;
+    return null;
+  }
+  function money(n) { return Number(n).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ' BYN'; }
+  function parseNum(s) {
+    s = String(s || '').replace(',', '.').replace(/\s/g, '');
+    if (!s) return null;
+    var n = Number(s);
+    return isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : NaN;
+  }
+  function normLink(s) { s = String(s || '').trim(); if (!s) return ''; return /^https?:\/\//i.test(s) ? s : 'https://' + s; }
+  function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
+  function openLink(u) {
+    if (!u) return;
+    if (tg && tg.openLink) { try { tg.openLink(u); return; } catch (e) {} }
+    window.open(u, '_blank');
+  }
+  function stars(n) { var s = ''; for (var i = 1; i <= 5; i++) s += i <= n ? '★' : '☆'; return s; }
+  function shortDt(s) { return new Date(s).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }); }
+  function hearts(n) {
+    var s = el('span', 'wl-hearts'); s.setAttribute('aria-label', WANT[n]);
+    for (var i = 1; i <= 3; i++) { var h = el('span', i <= n ? '' : 'off'); h.innerHTML = HEART_F; s.appendChild(h); }
+    return s;
+  }
+  function thumb(path, emoji, cls) {
+    var t = el('div', 'wl-thumb ' + (cls || ''));
+    if (path && photoUrl[path]) { var im = el('img'); im.src = photoUrl[path]; im.alt = ''; im.loading = 'lazy'; t.appendChild(im); }
+    else t.textContent = emoji;
+    return t;
+  }
+  function btn(cls, icon, text, fn) {
+    var b = el('button', cls + ' wl-b'); b.type = 'button';
+    if (icon) b.innerHTML = icon;
+    b.appendChild(document.createTextNode(text));
+    b.addEventListener('click', fn);
+    return b;
+  }
+  function lockNote(text) { var n = el('div', 'wl-lock'); n.innerHTML = IC2.lock; n.appendChild(el('span', null, text)); return n; }
+  function wlGroup(main, title, count) {
+    var g = el('section', 'group');
+    var h = el('h2', null, title);
+    if (count) h.appendChild(el('span', 'sub', String(count)));
+    g.appendChild(h);
+    var l = el('div', 'wl-list'); g.appendChild(l);
+    main.appendChild(g);
+    return l;
+  }
+  function wlEmpty(main, title, text) {
+    var e = el('div', 'empty'); e.appendChild(el('b', null, title)); e.appendChild(document.createTextNode(text)); main.appendChild(e);
+  }
+
+  /* Запись в базу: ошибка — сообщение и перезагрузка данных с сервера */
+  function wlFail(e) { console.error(e); toast('Не удалось сохранить. Обновляю данные…', null); scheduleReload(1500); }
+  function run(q) {
+    inflight++;
+    return Promise.resolve(q).then(function (r) { if (r && r.error) wlFail(r.error); return r; }, wlFail)
+      .then(function (r) { inflight--; return r; });
+  }
+
+  /* Загрузка */
+  function wlLoad() {
+    return Promise.all([
+      sb.from('wishes').select('*').order('created_at'),
+      sb.from('wish_reservations').select('*'),
+      sb.from('watch_items').select('*').order('created_at'),
+      sb.from('goals').select('*').order('created_at'),
+      sb.from('goal_deposits').select('*').order('created_at')
+    ]).then(function (res) {
+      var err = res[0].error;
+      if (err) {
+        // Таблиц ещё нет: миграция 0003 не запущена. Остальное приложение работает как раньше.
+        if (err.code === '42P01' || err.code === 'PGRST205' || /does not exist|could not find/i.test(err.message || '')) { wlMissing = true; return; }
+        throw err;
+      }
+      wlMissing = false;
+      W.wishes = res[0].data || [];
+      myRes = {}; (res[1].data || []).forEach(function (r) { myRes[r.wish_id] = true; });
+      W.watch = (res[2].data || []).map(function (m) { m.likes = m.likes || []; m.rating = m.rating || {}; return m; });
+      W.goals = res[3].data || [];
+      W.deposits = res[4].data || [];
+      return wlPhotos();
+    });
+  }
+  function wlPhotos() {
+    var need = [];
+    W.wishes.concat(W.goals).forEach(function (x) { if (x.photo && !photoUrl[x.photo] && need.indexOf(x.photo) < 0) need.push(x.photo); });
+    if (!need.length) return;
+    return sb.storage.from('wishes').createSignedUrls(need, 6 * 3600).then(function (r) {
+      (r.data || []).forEach(function (x) { if (x.signedUrl) photoUrl[x.path] = x.signedUrl; });
+    }).catch(function (e) { console.error(e); });
+  }
+
+  /* Фото: уменьшаем на телефоне до 900 px и кладём в закрытое хранилище в папку пары */
+  function shrink(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var k = Math.min(1, 900 / Math.max(img.width, img.height));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (b) { if (b) resolve(b); else reject(new Error('blob')); }, 'image/jpeg', 0.82);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('image')); };
+      img.src = url;
+    });
+  }
+  function uploadPhoto(file) {
+    return shrink(file).then(function (blob) {
+      var path = me.couple_id + '/' + uid() + '.jpg';
+      return sb.storage.from('wishes').upload(path, blob, { contentType: 'image/jpeg' }).then(function (r) {
+        if (r.error) throw r.error;
+        photoUrl[path] = URL.createObjectURL(blob);
+        return path;
+      });
+    });
+  }
+  function photoField(st) {
+    var f = el('div', 'f'); f.appendChild(el('span', null, 'Фото'));
+    var row = el('div', 'wl-photo-row');
+    var prev = el('div', 'wl-thumb big ' + (st.cls || ''));
+    var inp = el('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.hidden = true;
+    var pick = el('button', 'pill'); pick.type = 'button';
+    var del = el('button', 'pill danger', 'Убрать'); del.type = 'button';
+    function draw() {
+      prev.textContent = '';
+      var src = st.preview || (st.photo && photoUrl[st.photo]);
+      if (src) { var im = el('img'); im.src = src; im.alt = ''; prev.appendChild(im); } else prev.innerHTML = IC2.camera;
+      pick.textContent = src ? 'Заменить' : 'Выбрать фото';
+      del.hidden = !src;
+    }
+    pick.addEventListener('click', function () { inp.click(); });
+    inp.addEventListener('change', function () {
+      var file = inp.files && inp.files[0]; if (!file) return;
+      st.file = file; st.preview = URL.createObjectURL(file); st.removed = false; draw();
+    });
+    del.addEventListener('click', function () { st.file = null; st.preview = null; st.photo = null; st.removed = true; draw(); });
+    row.appendChild(prev); row.appendChild(pick); row.appendChild(del); row.appendChild(inp);
+    f.appendChild(row); draw();
+    return f;
+  }
+  function withPhoto(st) { return st.file ? uploadPhoto(st.file) : Promise.resolve(st.removed ? null : (st.photo || null)); }
+  function dropPhoto(path) { if (path) sb.storage.from('wishes').remove([path]).then(null, function () {}); }
+
+  /* Листы снизу: формы и карточки */
+  function wlClose() { if (wlSheet) { wlSheet.remove(); wlSheet = null; } }
+  function wlOpen(title, build) {
+    wlClose();
+    var wrap = el('div', 'scrim'), sheet = el('div', 'sheet wl-sheet');
+    var head = el('div', 'sheet-head'); head.appendChild(el('h3', null, title));
+    var cl = el('button', 'close'); cl.type = 'button'; cl.innerHTML = IC.x; cl.setAttribute('aria-label', 'Закрыть');
+    cl.addEventListener('click', wlClose);
+    head.appendChild(cl); sheet.appendChild(head);
+    wrap.appendChild(sheet);
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) wlClose(); });
+    document.body.appendChild(wrap);
+    wlSheet = wrap;
+    return build(sheet);
+  }
+  function field(label, input) { var f = el('div', 'f'); var l = el('label', null, label); f.appendChild(l); f.appendChild(input); if (input.id) l.htmlFor = input.id; return f; }
+  function textInput(id, val, ph, max) {
+    var i = el('input'); i.type = 'text'; i.id = id; i.value = val == null ? '' : String(val); i.placeholder = ph || ''; i.maxLength = max || 140; i.autocomplete = 'off';
+    return i;
+  }
+  function segField(label, opts, val, pick) {
+    var f = el('div', 'f'); f.appendChild(el('span', null, label));
+    var box = el('div', 'seg'); f.appendChild(box);
+    function draw() { seg(box, opts, val, function (k) { val = k; pick(k); draw(); }); }
+    draw();
+    return f;
+  }
+  function saveBtn(text, fn) {
+    var b = el('button', 'save', text); b.type = 'button';
+    b.addEventListener('click', function () { fn(b); });
+    return b;
+  }
+  /* Удаление с отменой: строка уходит из базы через 5 секунд, если не нажали «Отменить» */
+  function deleteLater(key, table, item, label) {
+    var i = W[key].indexOf(item);
+    if (i >= 0) W[key].splice(i, 1);
+    wlClose(); renderAll();
+    var undone = false;
+    toast(label, function () { undone = true; W[key].splice(Math.min(Math.max(i, 0), W[key].length), 0, item); });
+    setTimeout(function () {
+      if (undone) return;
+      run(sb.from(table).delete().eq('id', item.id));
+      dropPhoto(item.photo);
+    }, 5200);
+  }
+
+  function wlAdd() {
+    if (wlSeg === 'gifts') wishForm(null);
+    else if (wlSeg === 'watch') watchForm(null);
+    else goalForm(null);
+  }
+
+  /* Вкладка */
+  function renderWish(main) {
+    if (wlMissing) {
+      wlEmpty(main, 'Вишлист ещё не подключён', 'Нужно один раз выполнить в Supabase файл supabase/migrations/0003_wishlist.sql.');
+      return;
+    }
+    var segs = el('div', 'mode'); segs.style.gridTemplateColumns = 'repeat(3, minmax(0, 1fr))';
+    [['gifts', 'Подарки'], ['watch', 'Посмотреть'], ['together', 'Вместе']].forEach(function (s) {
+      var b = el('button', null, s[1]); b.type = 'button';
+      b.setAttribute('aria-pressed', String(wlSeg === s[0]));
+      b.addEventListener('click', function () { wlSeg = s[0]; renderAll(); window.scrollTo(0, 0); });
+      segs.appendChild(b);
+    });
+    main.appendChild(segs);
+    if (wlSeg === 'gifts') renderGifts(main);
+    else if (wlSeg === 'watch') renderWatch(main);
+    else renderTogether(main);
+  }
+  function chipRow(main, opts, val, pick) {
+    var box = el('div', 'chips wl-chips');
+    opts.forEach(function (o) {
+      var c = el('button', 'chip'); c.type = 'button';
+      c.setAttribute('aria-pressed', String(val === o.k));
+      if (o.dot) c.appendChild(el('span', 'dot ' + o.dot));
+      c.appendChild(document.createTextNode(o.t));
+      c.addEventListener('click', function () { pick(o.k); renderAll(); });
+      box.appendChild(c);
+    });
+    main.appendChild(box);
+  }
+
+  /* ---------- Подарки ---------- */
+  function renderGifts(main) {
+    chipRow(main, [{ k: 'all', t: 'Все' }, { k: 'mine', t: 'Мои', dot: viewer }, { k: 'theirs', t: NAMES[other()], dot: other() }], wlWho, function (k) { wlWho = k; });
+    main.appendChild(lockNote(me.partner
+      ? 'Что вы готовите в подарок, ' + NAMES[other()] + ' не видит. И вы не видите, что выбрали из ваших желаний.'
+      : 'Когда партнёр присоединится, он увидит ваши желания и сможет тайно выбрать подарок.'));
+    function ok(w) {
+      var mine = w.owner_id === me.member_id;
+      return wlWho === 'all' || (wlWho === 'mine' ? mine : !mine);
+    }
+    var open = W.wishes.filter(function (w) { return !w.gifted && ok(w); }).reverse();
+    if (open.length) {
+      var grid = el('div', 'wl-grid');
+      open.forEach(function (w) { grid.appendChild(wishTile(w)); });
+      main.appendChild(grid);
+    } else {
+      wlEmpty(main, 'Пока пусто', wlWho === 'theirs' ? NAMES[other()] + ' ещё ничего не добавил(а).' : 'Добавьте то, что хочется получить в подарок.');
+    }
+    var gifted = W.wishes.filter(function (w) { return w.gifted && ok(w); }).reverse();
+    if (gifted.length) {
+      var l = wlGroup(main, 'Подарено', gifted.length);
+      gifted.forEach(function (w) {
+        var row = el('div', 'wl-row done');
+        row.appendChild(thumb(w.photo, '🎁'));
+        var b = el('button', 'wl-rb'); b.type = 'button';
+        b.appendChild(el('span', 'wl-rt', w.title));
+        var m = el('span', 'meta'); var s = memberSlot(w.owner_id);
+        if (s) { var who = el('span'); who.appendChild(el('span', 'dot ' + s)); who.appendChild(document.createTextNode(s === viewer ? 'Ваше' : NAMES[s])); m.appendChild(who); }
+        if (w.gifted_at) m.appendChild(el('span', null, shortDt(w.gifted_at)));
+        b.appendChild(m);
+        b.addEventListener('click', function () { wishDetail(w); });
+        row.appendChild(b); l.appendChild(row);
+      });
+    }
+  }
+  function wishTile(w) {
+    var own = memberSlot(w.owner_id) || viewer;
+    var b = el('button', 'wl-tile'); b.type = 'button';
+    b.addEventListener('click', function () { wishDetail(w); });
+    b.appendChild(thumb(w.photo, '🎁', 'tile'));
+    b.appendChild(el('span', 'av wl-av ' + own, NAMES[own].charAt(0)));
+    if (w.owner_id !== me.member_id && myRes[w.id]) {
+      var r = el('span', 'wl-res'); r.innerHTML = IC2.lock; r.appendChild(document.createTextNode('Дарю я')); b.appendChild(r);
+    }
+    b.appendChild(el('span', 'wl-rt', w.title));
+    var m = el('span', 'meta');
+    if (w.price != null) m.appendChild(el('span', 'wl-price', money(w.price)));
+    m.appendChild(hearts(w.want));
+    b.appendChild(m);
+    return b;
+  }
+  function wishDetail(w) {
+    var mine = w.owner_id === me.member_id;
+    wlOpen(mine ? 'Ваше желание' : 'Желание: ' + NAMES[memberSlot(w.owner_id) || other()], function (sh) {
+      sh.appendChild(thumb(w.photo, '🎁', 'hero'));
+      sh.appendChild(el('div', 'wl-dtitle', w.title));
+      var m = el('div', 'meta');
+      if (w.price != null) m.appendChild(el('span', 'wl-price', money(w.price)));
+      var hw = el('span'); hw.appendChild(hearts(w.want)); hw.appendChild(document.createTextNode(WANT[w.want])); m.appendChild(hw);
+      sh.appendChild(m);
+      if (w.note) sh.appendChild(el('div', 'wl-note-t', w.note));
+      var bs = el('div', 'wl-btns');
+      if (mine) {
+        sh.appendChild(lockNote(w.gifted ? 'Это желание вам подарили. Можно удалить его или оставить на память.' : 'Кто дарит это желание, останется сюрпризом. Вы узнаете, когда получите подарок.'));
+        if (w.link) bs.appendChild(btn('btn sec', IC2.link, 'Открыть ' + (hostOf(w.link) || 'ссылку'), function () { openLink(w.link); }));
+        if (!w.gifted) bs.appendChild(btn('btn sec', IC.pen, 'Изменить', function () { wishForm(w); }));
+        bs.appendChild(btn('btn sec wl-danger', IC.trash, 'Удалить', function () { deleteLater('wishes', 'wishes', w, 'Желание удалено'); }));
+      } else if (w.gifted) {
+        sh.appendChild(lockNote('Подарено ' + (w.gifted_at ? shortDt(w.gifted_at) : '') + '.'));
+      } else if (myRes[w.id]) {
+        sh.appendChild(lockNote('Вы готовите этот подарок. ' + NAMES[other()] + ' об этом не знает.'));
+        bs.appendChild(btn('btn', IC2.task, 'Задача «Купить», видна только мне', function () { privateTask(w); }));
+        if (w.link) bs.appendChild(btn('btn sec', IC2.link, 'Открыть ' + (hostOf(w.link) || 'ссылку'), function () { openLink(w.link); }));
+        bs.appendChild(btn('btn sec', IC.check, 'Подарено', function () { markGifted(w); }));
+        bs.appendChild(btn('btn sec', null, 'Передумал(а) дарить', function () { toggleRes(w); }));
+      } else {
+        sh.appendChild(lockNote(NAMES[other()] + ' не узнает, что вы выбрали этот подарок.'));
+        bs.appendChild(btn('btn', IC2.gift, 'Подарю это', function () { toggleRes(w); }));
+        if (w.link) bs.appendChild(btn('btn sec', IC2.link, 'Открыть ' + (hostOf(w.link) || 'ссылку'), function () { openLink(w.link); }));
+      }
+      sh.appendChild(bs);
+    });
+  }
+  function toggleRes(w) {
+    if (myRes[w.id]) {
+      delete myRes[w.id];
+      run(sb.from('wish_reservations').delete().eq('wish_id', w.id));
+      toast('Бронь снята', null);
+    } else {
+      myRes[w.id] = true;
+      run(sb.from('wish_reservations').insert({ wish_id: w.id }));
+      toast('Вы дарите «' + w.title + '». ' + NAMES[other()] + ' об этом не узнает', null);
+    }
+    renderAll(); wishDetail(w);
+  }
+  function markGifted(w) {
+    w.gifted = true; w.gifted_at = new Date().toISOString();
+    run(sb.from('wishes').update({ gifted: true, gifted_at: w.gifted_at }).eq('id', w.id));
+    wlClose(); renderAll();
+    toast('Отмечено «Подарено». Теперь ' + NAMES[other()] + ' увидит это в своём списке', null);
+  }
+  function privateTask(w) {
+    tasks.push({ id: uid(), title: 'Купить: ' + w.title, who: viewer, date: '', time: '', prio: 0, list: '', rep: null, done: false, lastDone: '', subs: [], comments: [], thanks: [], priv: true });
+    wlClose(); renderAll();
+    toast('Задача в Backlog. Её видите только вы', null);
+  }
+  function wishForm(w) {
+    var st = { photo: w ? w.photo : null, file: null, preview: null, removed: false };
+    var want = w ? w.want : 2;
+    var first = wlOpen(w ? 'Изменить желание' : 'Новое желание', function (sh) {
+      var t = textInput('wl-title', w && w.title, 'Что хочется?', 140);
+      var p = textInput('wl-price', w && w.price, 'Например, 150', 12); p.inputMode = 'decimal';
+      var l = textInput('wl-link', w && w.link, 'Ссылка на товар', 1000); l.inputMode = 'url';
+      var n = textInput('wl-note', w && w.note, 'Размер, цвет, где купить', 500);
+      sh.appendChild(field('Название', t));
+      var r2 = el('div', 'row2'); r2.appendChild(field('Цена, BYN', p)); r2.appendChild(field('Ссылка', l)); sh.appendChild(r2);
+      sh.appendChild(segField('Насколько хочется', [1, 2, 3].map(function (k) { return { k: k, t: WANT[k] }; }), want, function (k) { want = k; }));
+      sh.appendChild(field('Комментарий', n));
+      sh.appendChild(photoField(st));
+      sh.appendChild(saveBtn(w ? 'Сохранить' : 'Добавить', function (b) {
+        var title = t.value.trim(); if (!title) { t.focus(); return; }
+        var price = parseNum(p.value); if (isNaN(price)) { toast('В цене только число', null); p.focus(); return; }
+        b.disabled = true;
+        withPhoto(st).then(function (photo) {
+          var row = { title: title, price: price, link: normLink(l.value) || null, want: want, note: n.value.trim() || null, photo: photo };
+          if (w) {
+            var old = w.photo;
+            Object.assign(w, row);
+            run(sb.from('wishes').update(row).eq('id', w.id));
+            if (old && old !== photo) dropPhoto(old);
+            toast('Сохранено', null);
+          } else {
+            var id = uid();
+            W.wishes.push(Object.assign({ id: id, owner_id: me.member_id, gifted: false, gifted_at: null, created_at: new Date().toISOString() }, row));
+            run(sb.from('wishes').insert(Object.assign({ id: id }, row)));
+            if (wlWho === 'theirs') wlWho = 'all';
+            toast(me.partner ? 'Желание добавлено. ' + NAMES[other()] + ' получит сообщение' : 'Желание добавлено', null);
+          }
+          wlClose(); renderAll();
+        }, function (e) { console.error(e); b.disabled = false; toast('Не удалось загрузить фото', null); });
+      }));
+      return t;
+    });
+    if (!w) first.focus();
+  }
+
+  /* ---------- Посмотреть ---------- */
+  function renderWatch(main) {
+    chipRow(main, [{ k: 'all', t: 'Все' }, { k: 'film', t: 'Фильмы' }, { k: 'series', t: 'Сериалы' }], wlKind, function (k) { wlKind = k; });
+    var items = W.watch.filter(function (m) { return wlKind === 'all' || m.kind === wlKind; });
+    var dice = el('button', 'wl-dice'); dice.type = 'button';
+    dice.appendChild(el('span', 'e', '🎲'));
+    var dt = el('span'); dt.appendChild(el('b', null, 'Что посмотрим сегодня?')); dt.appendChild(el('small', null, 'Случайный выбор из того, что хотите оба'));
+    dice.appendChild(dt);
+    dice.addEventListener('click', pickRandom);
+    main.appendChild(dice);
+    if (!items.length) { wlEmpty(main, 'Список пуст', 'Добавляйте фильмы и сериалы, которые хотите посмотреть вместе.'); return; }
+    [['watching', 'Смотрим'], ['want', 'Хотим посмотреть'], ['done', 'Посмотрели']].forEach(function (g) {
+      var list = items.filter(function (m) { return m.status === g[0]; });
+      if (g[0] === 'want') list.sort(function (a, b) { return b.likes.length - a.likes.length; });
+      if (g[0] === 'done') list.reverse();
+      if (!list.length) return;
+      var l = wlGroup(main, g[1], list.length);
+      list.forEach(function (m) { l.appendChild(watchRow(m)); });
+    });
+  }
+  function epText(m) { return m.episodes ? 'Серия ' + m.ep + ' из ' + m.episodes : 'Просмотрено серий: ' + m.ep; }
+  function watchRow(m) {
+    var row = el('div', 'wl-row' + (m.status === 'done' ? ' done' : ''));
+    row.appendChild(thumb(null, m.kind === 'series' ? '📺' : '🎬', 'w'));
+    var b = el('button', 'wl-rb'); b.type = 'button';
+    b.addEventListener('click', function () { watchDetail(m); });
+    b.appendChild(el('span', 'wl-rt', m.title));
+    var meta = el('span', 'meta');
+    meta.appendChild(el('span', null, KIND[m.kind] + (m.episodes ? ' · ' + m.episodes + ' ' + plural(m.episodes, 'серия', 'серии', 'серий') : '')));
+    if (m.status === 'want') {
+      var by = memberSlot(m.added_by);
+      if (m.likes.length >= 2) meta.appendChild(metaItem('wl-both', HEART_F, 'Хотите оба'));
+      else if (by) { var s = el('span'); s.appendChild(el('span', 'dot ' + by)); s.appendChild(document.createTextNode(by === viewer ? 'Предложили вы' : 'Предлагает ' + NAMES[by])); meta.appendChild(s); }
+    }
+    if (m.status === 'done') {
+      ['him', 'her'].forEach(function (k) {
+        var s = el('span'); s.appendChild(el('span', 'dot ' + k));
+        s.appendChild(el('span', m.rating[k] ? 'wl-stars' : null, m.rating[k] ? stars(m.rating[k]) : 'без оценки'));
+        meta.appendChild(s);
+      });
+    }
+    b.appendChild(meta);
+    if (m.status === 'watching') {
+      if (m.episodes) { var bar = el('span', 'wl-bar'); var i = el('i'); i.style.width = Math.min(100, Math.round(m.ep / m.episodes * 100)) + '%'; bar.appendChild(i); b.appendChild(bar); }
+      b.appendChild(el('span', 'wl-sub', epText(m)));
+    }
+    row.appendChild(b);
+    if (m.status === 'watching' && m.kind === 'series') {
+      row.appendChild(btn('pill', null, '+1 серия', function () { nextEp(m); }));
+    } else if (m.status === 'want') {
+      if (m.likes.indexOf(viewer) < 0) row.appendChild(btn('wl-give', HEART_F, 'Я тоже', function () { like(m, true); }));
+      else if (m.kind === 'series') row.appendChild(btn('pill', IC2.play, 'Начали', function () { wsave(m, { status: 'watching' }, 'Отмечено: смотрите «' + m.title + '»'); }));
+      else row.appendChild(btn('pill', IC.check, 'Посмотрели', function () { watched(m); }));
+    }
+    return row;
+  }
+  function wsave(m, patch, msg) {
+    Object.assign(m, patch);
+    run(sb.from('watch_items').update(patch).eq('id', m.id));
+    renderAll();
+    if (msg) toast(msg, null);
+  }
+  function like(m, on) {
+    var likes = m.likes.filter(function (s) { return s !== viewer; });
+    if (on) likes.push(viewer);
+    wsave(m, { likes: likes }, on ? (likes.length >= 2 ? 'Теперь «' + m.title + '» хотите посмотреть оба' : 'Отмечено') : null);
+  }
+  function watched(m) {
+    wsave(m, { status: 'done' }, 'Отмечено «Посмотрели». Поставьте оценку');
+    watchDetail(m);
+  }
+  function nextEp(m) {
+    var ep = m.ep + 1;
+    if (m.episodes && ep >= m.episodes) { wsave(m, { ep: m.episodes, status: 'done' }, 'Сериал досмотрен! Поставьте оценку'); watchDetail(m); }
+    else wsave(m, { ep: ep }, null);
+  }
+  function rate(m, k) {
+    var r = Object.assign({}, m.rating); r[viewer] = k;
+    wsave(m, { rating: r }, 'Оценка сохранена');
+    watchDetail(m);
+  }
+  function pickRandom() {
+    var pool = W.watch.filter(function (m) { return m.status === 'want' && m.likes.length >= 2; });
+    if (!pool.length) pool = W.watch.filter(function (m) { return m.status === 'want'; });
+    if (!pool.length) { toast('Сначала добавьте фильм или сериал', null); return; }
+    var m = pool[Math.floor(Math.random() * pool.length)];
+    toast('Сегодня смотрим: «' + m.title + '» 🍿', null);
+  }
+  function watchDetail(m) {
+    wlOpen(KIND[m.kind], function (sh) {
+      sh.appendChild(el('div', 'wl-dtitle', m.title));
+      var meta = el('div', 'meta');
+      if (m.episodes) meta.appendChild(el('span', null, m.episodes + ' ' + plural(m.episodes, 'серия', 'серии', 'серий')));
+      var by = memberSlot(m.added_by);
+      if (by) { var s = el('span'); s.appendChild(el('span', 'dot ' + by)); s.appendChild(document.createTextNode('Добавил(а): ' + (by === viewer ? 'вы' : NAMES[by]))); meta.appendChild(s); }
+      if (m.status === 'watching') meta.appendChild(el('span', null, epText(m)));
+      sh.appendChild(meta);
+      var bs = el('div', 'wl-btns');
+      if (m.status === 'done') {
+        var f = el('div', 'f'); f.appendChild(el('span', null, 'Ваша оценка'));
+        var rr = el('div', 'wl-rate');
+        for (var i = 1; i <= 5; i++) (function (k) {
+          var b = el('button', (m.rating[viewer] || 0) >= k ? 'on' : '', '★'); b.type = 'button'; b.setAttribute('aria-label', 'Оценка ' + k);
+          b.addEventListener('click', function () { rate(m, k); });
+          rr.appendChild(b);
+        })(i);
+        f.appendChild(rr); sh.appendChild(f);
+        var o = m.rating[other()];
+        sh.appendChild(el('div', 'wl-sub', NAMES[other()] + ': ' + (o ? stars(o) : 'ещё не оценил(а)')));
+        bs.appendChild(btn('btn sec', IC2.play, 'Вернуть в «Хотим посмотреть»', function () { wsave(m, { status: 'want', ep: 0 }, null); wlClose(); }));
+      } else if (m.status === 'watching') {
+        if (m.kind === 'series') bs.appendChild(btn('btn', null, '+1 серия', function () { nextEp(m); watchDetail(m); }));
+        bs.appendChild(btn('btn sec', IC.check, 'Досмотрели', function () { watched(m); }));
+      } else {
+        var liked = m.likes.indexOf(viewer) >= 0;
+        if (m.kind === 'series') bs.appendChild(btn('btn', IC2.play, 'Начали смотреть', function () { wsave(m, { status: 'watching' }, null); wlClose(); }));
+        else bs.appendChild(btn('btn', IC.check, 'Посмотрели', function () { watched(m); }));
+        bs.appendChild(btn('btn sec', HEART_F, liked ? 'Уже не хочу' : 'Я тоже хочу', function () { like(m, !liked); watchDetail(m); }));
+      }
+      bs.appendChild(btn('btn sec', IC.pen, 'Изменить', function () { watchForm(m); }));
+      bs.appendChild(btn('btn sec wl-danger', IC.trash, 'Удалить', function () { deleteLater('watch', 'watch_items', m, 'Удалено из списка'); }));
+      sh.appendChild(bs);
+    });
+  }
+  function watchForm(m) {
+    var kind = m ? m.kind : (wlKind === 'series' ? 'series' : 'film');
+    var first = wlOpen(m ? 'Изменить' : 'Что посмотреть?', function (sh) {
+      var t = textInput('wl-wtitle', m && m.title, 'Название фильма или сериала', 140);
+      var e = textInput('wl-eps', m && m.episodes, 'Например, 10', 3); e.inputMode = 'numeric';
+      var ef = field('Сколько серий (можно не указывать)', e);
+      sh.appendChild(field('Название', t));
+      sh.appendChild(segField('Что это', [{ k: 'film', t: 'Фильм' }, { k: 'series', t: 'Сериал' }], kind, function (k) { kind = k; ef.hidden = k !== 'series'; }));
+      ef.hidden = kind !== 'series';
+      sh.appendChild(ef);
+      sh.appendChild(saveBtn(m ? 'Сохранить' : 'Добавить', function () {
+        var title = t.value.trim(); if (!title) { t.focus(); return; }
+        var eps = null;
+        if (kind === 'series' && e.value.trim()) {
+          eps = parseInt(e.value, 10);
+          if (!(eps >= 1 && eps <= 999)) { toast('Число серий от 1 до 999', null); e.focus(); return; }
+        }
+        var row = { title: title, kind: kind, episodes: eps };
+        if (m) { Object.assign(m, row); run(sb.from('watch_items').update(row).eq('id', m.id)); toast('Сохранено', null); }
+        else {
+          var id = uid();
+          W.watch.push(Object.assign({ id: id, added_by: me.member_id, ep: 0, status: 'want', likes: [viewer], rating: {}, created_at: new Date().toISOString() }, row));
+          run(sb.from('watch_items').insert(Object.assign({ id: id, likes: [viewer] }, row)));
+          if (wlKind !== 'all' && wlKind !== kind) wlKind = 'all';
+          toast(me.partner ? 'Добавлено. ' + NAMES[other()] + ' получит сообщение' : 'Добавлено', null);
+        }
+        wlClose(); renderAll();
+      }));
+      return t;
+    });
+    if (!m) first.focus();
+  }
+
+  /* ---------- Вместе: общие мечты с копилкой ---------- */
+  function savedOf(g) { return W.deposits.filter(function (d) { return d.goal_id === g.id; }).reduce(function (s, d) { return s + Number(d.amount); }, 0); }
+  function renderTogether(main) {
+    main.appendChild(lockNote('Общие мечты: поездки, покупки для дома, впечатления. Копите вместе и отмечайте, кто сколько отложил.'));
+    var open = W.goals.filter(function (g) { return !g.done; });
+    var done = W.goals.filter(function (g) { return g.done; }).reverse();
+    if (!W.goals.length) { wlEmpty(main, 'Пока пусто', 'Добавьте первую общую мечту.'); return; }
+    if (open.length) { var l = wlGroup(main, 'Мечтаем', open.length); open.forEach(function (g) { l.appendChild(goalCard(g)); }); }
+    if (done.length) { var d = wlGroup(main, 'Сбылось', done.length); done.forEach(function (g) { d.appendChild(goalCard(g)); }); }
+  }
+  function progress(box, g, saved) {
+    var bar = el('div', 'wl-bar'); var i = el('i'); i.style.width = Math.min(100, Math.round(saved / g.target * 100)) + '%'; bar.appendChild(i); box.appendChild(bar);
+    var st = el('div', 'wl-stat');
+    var a = el('span'); a.appendChild(el('b', null, money(saved).replace(' BYN', ''))); a.appendChild(document.createTextNode(' из ' + money(g.target)));
+    st.appendChild(a);
+    st.appendChild(el('span', null, saved >= g.target ? 'Накопили!' : Math.round(saved / g.target * 100) + '%'));
+    box.appendChild(st);
+  }
+  function goalCard(g) {
+    var c = el('div', 'wl-goal' + (g.done ? ' done' : ''));
+    var h = el('button', 'wl-goal-h'); h.type = 'button';
+    h.addEventListener('click', function () { goalDetail(g); });
+    h.appendChild(thumb(g.photo, '✨', 't big'));
+    var b = el('span', 'wl-rb'); b.appendChild(el('span', 'wl-rt', g.title));
+    if (g.note) b.appendChild(el('span', 'wl-sub', g.note));
+    h.appendChild(b); c.appendChild(h);
+    var saved = savedOf(g);
+    if (g.target) progress(c, g, saved);
+    if (!g.done) {
+      var acts = el('div', 'wl-acts');
+      if (g.target && saved < g.target) acts.appendChild(btn('pill', IC2.coin, 'Отложить', function () { depositForm(g); }));
+      acts.appendChild(btn('pill', IC2.task, 'В задачи', function () { goalTask(g); }));
+      c.appendChild(acts);
+    }
+    return c;
+  }
+  function goalTask(g) {
+    tasks.push({ id: uid(), title: g.title, who: 'both', date: '', time: '', prio: 0, list: '', rep: null, done: false, lastDone: '', subs: [], comments: [], thanks: [] });
+    wlClose(); renderAll();
+    toast('Добавлено в Backlog: «' + g.title + '»', null);
+  }
+  function goalDetail(g) {
+    wlOpen('Общая мечта', function (sh) {
+      if (g.photo) sh.appendChild(thumb(g.photo, '✨', 't hero'));
+      sh.appendChild(el('div', 'wl-dtitle', g.title));
+      if (g.note) sh.appendChild(el('div', 'wl-note-t', g.note));
+      var saved = savedOf(g);
+      if (g.target) {
+        var pb = el('div', 'wl-btns'); progress(pb, g, saved); sh.appendChild(pb);
+        var deps = W.deposits.filter(function (d) { return d.goal_id === g.id; }).slice().reverse();
+        var mineSum = 0, theirSum = 0;
+        deps.forEach(function (d) { if (d.member_id === me.member_id) mineSum += Number(d.amount); else theirSum += Number(d.amount); });
+        sh.appendChild(el('div', 'wl-sub', 'Вы: ' + money(mineSum) + (me.partner ? ' · ' + NAMES[other()] + ': ' + money(theirSum) : '')));
+        if (deps.length) {
+          var f = el('div', 'f'); f.appendChild(el('span', null, 'Взносы'));
+          var list = el('div', 'wl-deps');
+          deps.forEach(function (d) {
+            var s = memberSlot(d.member_id) || viewer;
+            var r = el('div', 'wl-dep');
+            r.appendChild(el('span', 'av ' + s, NAMES[s].charAt(0)));
+            var t = el('span'); t.appendChild(document.createTextNode(NAMES[s] + ' ')); t.appendChild(el('span', 'dt', shortDt(d.created_at))); r.appendChild(t);
+            r.appendChild(el('span', 'amt', '+' + money(d.amount)));
+            if (d.member_id === me.member_id) {
+              var x = el('button', 'x'); x.type = 'button'; x.innerHTML = IC.x; x.setAttribute('aria-label', 'Удалить взнос');
+              x.addEventListener('click', function () { deleteLater('deposits', 'goal_deposits', d, 'Взнос удалён'); });
+              r.appendChild(x);
+            }
+            list.appendChild(r);
+          });
+          f.appendChild(list); sh.appendChild(f);
+        }
+      }
+      var bs = el('div', 'wl-btns');
+      if (!g.done) {
+        if (g.target && saved < g.target) bs.appendChild(btn('btn', IC2.coin, 'Отложить деньги', function () { depositForm(g); }));
+        bs.appendChild(btn('btn sec', IC2.task, 'Сделать задачей', function () { goalTask(g); }));
+        bs.appendChild(btn('btn sec', IC.check, 'Мечта сбылась', function () { setGoalDone(g, true); }));
+      } else bs.appendChild(btn('btn sec', null, 'Вернуть в «Мечтаем»', function () { setGoalDone(g, false); }));
+      bs.appendChild(btn('btn sec', IC.pen, 'Изменить', function () { goalForm(g); }));
+      bs.appendChild(btn('btn sec wl-danger', IC.trash, 'Удалить', function () { deleteLater('goals', 'goals', g, 'Мечта удалена'); }));
+      sh.appendChild(bs);
+    });
+  }
+  function setGoalDone(g, v) {
+    g.done = v;
+    run(sb.from('goals').update({ done: v }).eq('id', g.id));
+    wlClose(); renderAll();
+    if (v) toast('Ура! «' + g.title + '» в разделе «Сбылось»', null);
+  }
+  function depositForm(g) {
+    var first = wlOpen('Отложить на «' + g.title + '»', function (sh) {
+      var inp = textInput('wl-amount', '', 'Сумма, BYN', 12); inp.inputMode = 'decimal';
+      var quick = el('div', 'picks');
+      [50, 100, 200, 500].forEach(function (v) {
+        var b = el('button', 'pick', String(v)); b.type = 'button';
+        b.addEventListener('click', function () { inp.value = String(v); });
+        quick.appendChild(b);
+      });
+      sh.appendChild(field('Сколько отложили', inp));
+      sh.appendChild(quick);
+      if (g.target) sh.appendChild(el('div', 'wl-sub', 'Осталось накопить: ' + money(Math.max(0, g.target - savedOf(g)))));
+      sh.appendChild(saveBtn('Отложить', function () {
+        var a = parseNum(inp.value);
+        if (!a || isNaN(a)) { toast('Укажите сумму', null); inp.focus(); return; }
+        var id = uid();
+        W.deposits.push({ id: id, goal_id: g.id, member_id: me.member_id, amount: a, created_at: new Date().toISOString() });
+        run(sb.from('goal_deposits').insert({ id: id, goal_id: g.id, amount: a }));
+        wlClose(); renderAll();
+        toast(g.target && savedOf(g) >= g.target ? 'Накопили на «' + g.title + '»! 🎉' : 'Отложено ' + money(a), null);
+      }));
+      return inp;
+    });
+    first.focus();
+  }
+  function goalForm(g) {
+    var st = { photo: g ? g.photo : null, file: null, preview: null, removed: false, cls: 't' };
+    var first = wlOpen(g ? 'Изменить мечту' : 'Новая общая мечта', function (sh) {
+      var t = textInput('wl-gtitle', g && g.title, 'Например, поездка в Грузию', 140);
+      var tg2 = textInput('wl-target', g && g.target, 'Пусто, если копить не нужно', 12); tg2.inputMode = 'decimal';
+      var n = textInput('wl-gnote', g && g.note, 'Когда, где, подробности', 500);
+      sh.appendChild(field('Название', t));
+      sh.appendChild(field('Сколько нужно накопить, BYN', tg2));
+      sh.appendChild(field('Комментарий', n));
+      sh.appendChild(photoField(st));
+      sh.appendChild(saveBtn(g ? 'Сохранить' : 'Добавить', function (b) {
+        var title = t.value.trim(); if (!title) { t.focus(); return; }
+        var target = parseNum(tg2.value);
+        if (isNaN(target) || target === 0) { if (target === 0) target = null; else { toast('В сумме только число', null); tg2.focus(); return; } }
+        b.disabled = true;
+        withPhoto(st).then(function (photo) {
+          var row = { title: title, target: target, note: n.value.trim() || null, photo: photo };
+          if (g) {
+            var old = g.photo;
+            Object.assign(g, row);
+            run(sb.from('goals').update(row).eq('id', g.id));
+            if (old && old !== photo) dropPhoto(old);
+            toast('Сохранено', null);
+          } else {
+            var id = uid();
+            W.goals.push(Object.assign({ id: id, created_by: me.member_id, done: false, created_at: new Date().toISOString() }, row));
+            run(sb.from('goals').insert(Object.assign({ id: id }, row)));
+            toast(me.partner ? 'Мечта добавлена. ' + NAMES[other()] + ' получит сообщение' : 'Мечта добавлена', null);
+          }
+          wlClose(); renderAll();
+        }, function (e) { console.error(e); b.disabled = false; toast('Не удалось загрузить фото', null); });
+      }));
+      return t;
+    });
+    if (!g) first.focus();
   }
 
   boot();
