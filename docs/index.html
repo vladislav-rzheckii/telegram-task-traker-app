@@ -142,6 +142,19 @@ h1 { font-family: var(--font-display); font-weight: 600; font-size: 20px; letter
 .viewer .av { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 600; color: var(--on-bright); }
 .av.him { background: var(--him); }
 .av.her { background: var(--her); }
+.av.gst { background: #8e6bd1; }
+/* Фото профиля из Telegram поверх буквы; не загрузилось — остаётся буква */
+.av { position: relative; overflow: hidden; }
+.av > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.av.ph { color: transparent; }
+.av.ph.him { box-shadow: 0 0 0 1.5px var(--him); }
+.av.ph.her { box-shadow: 0 0 0 1.5px var(--her); }
+.av.mini { width: 16px; height: 16px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 9px; font-weight: 600; color: var(--on-bright); flex: none; vertical-align: -3px; }
+.av.mini.ph { color: transparent; }
+.av-pair { display: inline-flex; flex: none; vertical-align: -3px; }
+.av-pair .av + .av { margin-left: -5px; }
+.av-pair .av.ph { box-shadow: 0 0 0 1.5px var(--surface); }
+.cm > .av.mini, .cm > .dot { margin-right: 6px; }
 
 /* Нижняя навигация */
 .bnav {
@@ -533,6 +546,8 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
 .wl-av { position: absolute; top: 14px; left: 14px; box-shadow: 0 0 0 2px var(--surface); }
 .wl-res { position: absolute; top: 13px; right: 13px; display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 3px 8px; font-size: 11.5px; font-weight: 600; background: var(--her); color: var(--on-bright); }
 .wl-res .ic { width: 12px; height: 12px; }
+.wl-res.wa { padding-left: 3px; }
+.wl-res .av.mini { box-shadow: none; }
 .wl-res.taken { background: var(--surface); color: var(--muted); border: 1px solid var(--line); }
 .wl-res.grp { background: var(--both); }
 .wl-res.hid { background: var(--surface); color: var(--muted); border: 1px dashed var(--line); }
@@ -953,11 +968,32 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
     { k: 'lists', t: 'Списки', i: navIcon('<path d="M3.5 7a2 2 0 012-2H10l2 2.5h6.5a2 2 0 012 2V17a2 2 0 01-2 2h-13a2 2 0 01-2-2z"/>') },
     { k: 'wish', t: 'Вишлист', i: navIcon('<path d="M19.5 12v7.5a1 1 0 01-1 1h-13a1 1 0 01-1-1V12"/><rect x="3" y="7.5" width="18" height="4.5" rx="1"/><path d="M12 7.5v13M12 7.5H8.2a2.2 2.2 0 110-4.4c2.5 0 3.8 4.4 3.8 4.4zM12 7.5h3.8a2.2 2.2 0 100-4.4c-2.5 0-3.8 4.4-3.8 4.4z"/>') }
   ];
+  var PHOTO = { him: '', her: '' };
+  /* Аватар: фото из Telegram, а если его нет или оно не загрузилось — буква на цветном фоне */
+  function avatar(cls, name, photo) {
+    var a = el('span', 'av ' + cls, String(name || '?').charAt(0).toUpperCase());
+    if (photo) {
+      var im = el('img'); im.alt = ''; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer';
+      im.onerror = function () { im.remove(); a.classList.remove('ph'); };
+      im.src = photo;
+      a.classList.add('ph'); a.appendChild(im);
+    }
+    return a;
+  }
+  function slotAv(k, extra) { return avatar(k + (extra ? ' ' + extra : ''), NAMES[k], PHOTO[k]); }
+  /* Значок человека в строках: мини-фото, если оно есть, иначе цветная точка, как раньше */
+  function pdot(k) {
+    if ((k === 'him' || k === 'her') && PHOTO[k]) return slotAv(k, 'mini');
+    if (k === 'both' && PHOTO.him && PHOTO.her) {
+      var p = el('span', 'av-pair'); p.appendChild(slotAv('him', 'mini')); p.appendChild(slotAv('her', 'mini')); return p;
+    }
+    return el('span', 'dot ' + k);
+  }
   function renderHeader() {
     renderTheme();
     var b = document.getElementById('viewer');
     b.textContent = '';
-    b.appendChild(el('span', 'av ' + viewer, NAMES[viewer].charAt(0)));
+    b.appendChild(slotAv(viewer));
     b.appendChild(el('span', null, 'Вы: ' + NAMES[viewer]));
 
     var tabs = document.getElementById('tabs');
@@ -993,7 +1029,7 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
       var c = el('button', 'chip');
       c.type = 'button';
       c.setAttribute('aria-pressed', String(filter === d.k));
-      if (d.dot) c.appendChild(el('span', 'dot ' + d.dot));
+      if (d.dot) c.appendChild(pdot(d.dot));
       c.appendChild(document.createTextNode(d.t));
       c.addEventListener('click', function () { filter = d.k; renderAll(); });
       box.appendChild(c);
@@ -1028,7 +1064,7 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
     body.appendChild(el('span', 'title', t.title));
     var meta = el('span', 'meta');
     var who = el('span', 'who ' + t.who);
-    who.appendChild(el('span', 'dot ' + t.who));
+    who.appendChild(pdot(t.who));
     who.appendChild(document.createTextNode(NAMES[t.who]));
     meta.appendChild(who);
     if (t.priv) meta.appendChild(metaItem('priv', IC2.lock, 'Видна только вам'));
@@ -1183,6 +1219,7 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
         var cm = el('div', 'comments');
         t.comments.forEach(function (c) {
           var p = el('div', 'cm');
+          p.appendChild(pdot(c.who));
           p.appendChild(el('b', c.who, NAMES[c.who]));
           p.appendChild(document.createTextNode(c.text));
           cm.appendChild(p);
@@ -1461,7 +1498,7 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
       (h.who === 'both' ? ['him', 'her'] : [h.who]).forEach(function (p) {
         var row = el('div', 'hrow');
         var lab = el('div', 'hl');
-        var b = el('b'); b.appendChild(el('span', 'dot ' + p)); b.appendChild(document.createTextNode(NAMES[p])); lab.appendChild(b);
+        var b = el('b'); b.appendChild(pdot(p)); b.appendChild(document.createTextNode(NAMES[p])); lab.appendChild(b);
         var n = streak(h, p);
         lab.appendChild(el('small', null, n ? 'серия ' + n + ' дн.' : 'нет серии'));
         row.appendChild(lab);
@@ -1611,6 +1648,8 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
     var o = me.slot === 'him' ? 'her' : 'him';
     NAMES[me.slot] = firstWord(me.name);
     NAMES[o] = me.partner ? firstWord(me.partner.name) : 'Партнёр';
+    PHOTO[me.slot] = me.photo || '';
+    PHOTO[o] = me.partner && me.partner.photo || '';
   }
 
   async function boot() {
@@ -1837,9 +1876,9 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
     head.appendChild(cl); sheet.appendChild(head);
 
     var who = el('div', 'f');
-    var l1 = el('div', 'who-line'); l1.appendChild(el('span', 'dot ' + me.slot)); l1.appendChild(document.createTextNode('Вы: ' + NAMES[me.slot]));
+    var l1 = el('div', 'who-line'); l1.appendChild(pdot(me.slot)); l1.appendChild(document.createTextNode('Вы: ' + NAMES[me.slot]));
     var l2 = el('div', 'who-line');
-    if (me.partner) { l2.appendChild(el('span', 'dot ' + me.partner.slot)); l2.appendChild(document.createTextNode('Партнёр: ' + NAMES[me.partner.slot])); }
+    if (me.partner) { l2.appendChild(pdot(me.partner.slot)); l2.appendChild(document.createTextNode('Партнёр: ' + NAMES[me.partner.slot])); }
     else l2.appendChild(document.createTextNode('Партнёр пока не присоединился'));
     who.appendChild(l1); who.appendChild(l2); sheet.appendChild(who);
 
@@ -1917,7 +1956,7 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
       var b = el('button'); b.type = 'button';
       b.style.setProperty('--c', o.c || 'var(--accent)');
       b.setAttribute('aria-pressed', String(val === o.k));
-      if (o.dot) b.appendChild(el('span', 'dot ' + o.dot));
+      if (o.dot) b.appendChild(pdot(o.dot));
       if (o.ic) { var s = el('span', 'nf-pic'); s.innerHTML = o.ic; s.style.color = o.c; b.appendChild(s); }
       b.appendChild(document.createTextNode(o.t));
       b.addEventListener('click', function () { pick(o.k); });
@@ -2343,7 +2382,8 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
       sb.from('wish_claims').select('wish_id,user_id,name,kind,created_at').order('created_at'),
       sb.from('watch_items').select('*').order('created_at'),
       sb.from('goals').select('*').order('created_at'),
-      sb.from('goal_deposits').select('*').order('created_at')
+      sb.from('goal_deposits').select('*').order('created_at'),
+      sb.from('profiles').select('user_id,photo')
     ]).then(function (res) {
       var err = res[0].error;
       if (err) {
@@ -2353,9 +2393,10 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
       }
       wlMissing = false;
       W.wishes = res[0].data || [];
+      var ph = {}; (res[5] && res[5].data || []).forEach(function (p) { ph[p.user_id] = p.photo; });
       claims = {};
       (res[1].data || []).forEach(function (c) {
-        (claims[c.wish_id] = claims[c.wish_id] || []).push({ name: c.name, kind: c.kind, mine: c.user_id === myUid });
+        (claims[c.wish_id] = claims[c.wish_id] || []).push({ name: c.name, kind: c.kind, mine: c.user_id === myUid, photo: ph[c.user_id] || '' });
       });
       W.watch = (res[2].data || []).map(function (m) { m.likes = m.likes || []; m.rating = m.rating || {}; return m; });
       W.goals = res[3].data || [];
@@ -2504,7 +2545,7 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
     opts.forEach(function (o) {
       var c = el('button', 'chip'); c.type = 'button';
       c.setAttribute('aria-pressed', String(val === o.k));
-      if (o.dot) c.appendChild(el('span', 'dot ' + o.dot));
+      if (o.dot) c.appendChild(pdot(o.dot));
       c.appendChild(document.createTextNode(o.t));
       c.addEventListener('click', function () { pick(o.k); renderAll(); });
       box.appendChild(c);
@@ -2551,7 +2592,7 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
         var b = el('button', 'wl-rb'); b.type = 'button';
         b.appendChild(el('span', 'wl-rt', w.title));
         var m = el('span', 'meta'); var s = memberSlot(w.owner_id);
-        if (s) { var who = el('span'); who.appendChild(el('span', 'dot ' + s)); who.appendChild(document.createTextNode(s === viewer ? 'Ваше' : NAMES[s])); m.appendChild(who); }
+        if (s) { var who = el('span'); who.appendChild(pdot(s)); who.appendChild(document.createTextNode(s === viewer ? 'Ваше' : NAMES[s])); m.appendChild(who); }
         if (w.gifted_at) m.appendChild(el('span', null, shortDt(w.gifted_at)));
         b.appendChild(m);
         b.addEventListener('click', function () { wishDetail(w); });
@@ -2564,7 +2605,7 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
     var b = el('button', 'wl-tile'); b.type = 'button';
     b.addEventListener('click', function () { wishDetail(w); });
     b.appendChild(thumb(w.photo, '🎁', 'tile'));
-    b.appendChild(el('span', 'av wl-av ' + own, NAMES[own].charAt(0)));
+    b.appendChild(slotAv(own, 'wl-av'));
     if (w.owner_id !== me.member_id) addBadge(b, claims[w.id]);
     else if (w.guests_visible === false) {
       var r = el('span', 'wl-res hid'); r.innerHTML = IC2.eyeoff;
@@ -2620,13 +2661,21 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
     };
   }
   function addBadge(b, list) {
-    var s = claimState(list), cls, icon, t;
-    if (s.mine && s.mine.kind === 'gift') { cls = ''; icon = IC2.lock; t = 'Дарю я'; }
-    else if (s.mine) { cls = 'grp'; icon = IC2.users; t = 'Скидываюсь'; }
-    else if (s.gift) { cls = 'taken'; icon = IC2.check; t = 'Выбрал(а) ' + firstWord(s.gift.name); b.classList.add('taken'); }
-    else if (s.group.length) { cls = 'grp'; icon = IC2.users; t = 'Скидываются ' + s.group.length; }
+    var s = claimState(list), cls, icon, t, who = [];
+    if (s.mine && s.mine.kind === 'gift') { cls = ''; icon = IC2.lock; t = 'Дарю я'; who = [s.mine]; }
+    else if (s.mine) { cls = 'grp'; icon = IC2.users; t = 'Скидываюсь'; who = [s.mine]; }
+    else if (s.gift) { cls = 'taken'; icon = IC2.check; t = 'Выбрал(а) ' + firstWord(s.gift.name); b.classList.add('taken'); who = [s.gift]; }
+    else if (s.group.length) { cls = 'grp'; icon = IC2.users; t = 'Скидываются ' + s.group.length; who = s.group; }
     else return;
-    var r = el('span', 'wl-res ' + cls); r.innerHTML = icon; r.appendChild(document.createTextNode(t)); b.appendChild(r);
+    who = who.filter(function (c) { return c.photo; }).slice(0, 2);
+    var r = el('span', 'wl-res ' + cls);
+    if (who.length) {
+      r.classList.add('wa');
+      var pr = el('span', 'av-pair');
+      who.forEach(function (c) { pr.appendChild(avatar('gst mini', c.name, c.photo)); });
+      r.appendChild(pr);
+    } else r.innerHTML = icon;
+    r.appendChild(document.createTextNode(t)); b.appendChild(r);
   }
   function claimBlock(sh, bs, w, list, owner, act) {
     var s = claimState(list);
@@ -2644,7 +2693,7 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
       var ppl = el('div', 'wl-people');
       s.group.forEach(function (c) {
         var p = el('div', 'wl-person');
-        p.appendChild(el('span', 'av', c.mine ? 'Я' : c.name.charAt(0)));
+        p.appendChild(avatar('gst', c.mine ? 'Я' : c.name, c.photo));
         p.appendChild(document.createTextNode(c.mine ? 'Вы' : c.name));
         ppl.appendChild(p);
       });
@@ -2777,7 +2826,7 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
         var ppl = el('div', 'wl-people');
         share.guests.forEach(function (g) {
           var p = el('div', 'wl-person');
-          p.appendChild(el('span', 'av', g.name.charAt(0)));
+          p.appendChild(avatar('gst', g.name, g.photo));
           p.appendChild(document.createTextNode(g.name));
           p.appendChild(el('small', null, shortDt(g.last_seen)));
           ppl.appendChild(p);
@@ -2859,7 +2908,7 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
       var b = el('button', 'wl-tile'); b.type = 'button';
       b.addEventListener('click', function () { guestDetail(w); });
       b.appendChild(thumb(w.photo, '🎁', 'tile'));
-      b.appendChild(el('span', 'av wl-av ' + (d.owner_slot || 'him'), owner.charAt(0)));
+      b.appendChild(avatar('wl-av ' + (d.owner_slot || 'him'), owner, d.owner_photo));
       addBadge(b, w.claims);
       b.appendChild(el('span', 'wl-rt', w.title));
       var m = el('span', 'meta');
@@ -2979,11 +3028,11 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
     if (m.status === 'want') {
       var by = memberSlot(m.added_by);
       if (m.likes.length >= 2) meta.appendChild(metaItem('wl-both', HEART_F, 'Хотите оба'));
-      else if (by) { var s = el('span'); s.appendChild(el('span', 'dot ' + by)); s.appendChild(document.createTextNode(by === viewer ? 'Предложили вы' : 'Предлагает ' + NAMES[by])); meta.appendChild(s); }
+      else if (by) { var s = el('span'); s.appendChild(pdot(by)); s.appendChild(document.createTextNode(by === viewer ? 'Предложили вы' : 'Предлагает ' + NAMES[by])); meta.appendChild(s); }
     }
     if (m.status === 'done') {
       ['him', 'her'].forEach(function (k) {
-        var s = el('span'); s.appendChild(el('span', 'dot ' + k));
+        var s = el('span'); s.appendChild(pdot(k));
         s.appendChild(el('span', m.rating[k] ? 'wl-stars' : null, m.rating[k] ? stars(m.rating[k]) : 'без оценки'));
         meta.appendChild(s);
       });
@@ -3041,7 +3090,7 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
       var meta = el('div', 'meta');
       if (m.episodes) meta.appendChild(el('span', null, m.episodes + ' ' + plural(m.episodes, 'серия', 'серии', 'серий')));
       var by = memberSlot(m.added_by);
-      if (by) { var s = el('span'); s.appendChild(el('span', 'dot ' + by)); s.appendChild(document.createTextNode('Добавил(а): ' + (by === viewer ? 'вы' : NAMES[by]))); meta.appendChild(s); }
+      if (by) { var s = el('span'); s.appendChild(pdot(by)); s.appendChild(document.createTextNode('Добавил(а): ' + (by === viewer ? 'вы' : NAMES[by]))); meta.appendChild(s); }
       if (m.status === 'watching') meta.appendChild(el('span', null, epText(m)));
       sh.appendChild(meta);
       var bs = el('div', 'wl-btns');
@@ -3163,7 +3212,7 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
           deps.forEach(function (d) {
             var s = memberSlot(d.member_id) || viewer;
             var r = el('div', 'wl-dep');
-            r.appendChild(el('span', 'av ' + s, NAMES[s].charAt(0)));
+            r.appendChild(slotAv(s));
             var t = el('span'); t.appendChild(document.createTextNode(NAMES[s] + ' ')); t.appendChild(el('span', 'dt', shortDt(d.created_at))); r.appendChild(t);
             r.appendChild(el('span', 'amt', '+' + money(d.amount)));
             if (d.member_id === me.member_id) {

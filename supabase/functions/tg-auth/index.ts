@@ -75,6 +75,14 @@ Deno.serve(async (req) => {
     if (error || !data.session) return json({ error: "login failed" }, 401);
   }
 
+  // 3. Фото профиля из Telegram (нет, если человек скрыл его в настройках приватности).
+  //    Обновляем при каждом входе; ошибка здесь не мешает войти.
+  const photo = typeof user.photo_url === "string" && /^https:\/\//.test(user.photo_url) ? user.photo_url.slice(0, 500) : null;
+  if (data.user?.id) {
+    const up = await admin.from("profiles").upsert({ user_id: data.user.id, photo, updated_at: new Date().toISOString() });
+    if (up.error) console.error("profiles", up.error.message);
+  }
+
   return json({
     access_token: data.session!.access_token,
     refresh_token: data.session!.refresh_token,
