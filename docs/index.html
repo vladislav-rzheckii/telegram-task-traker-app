@@ -533,6 +533,29 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
 .wl-av { position: absolute; top: 14px; left: 14px; box-shadow: 0 0 0 2px var(--surface); }
 .wl-res { position: absolute; top: 13px; right: 13px; display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 3px 8px; font-size: 11.5px; font-weight: 600; background: var(--her); color: var(--on-bright); }
 .wl-res .ic { width: 12px; height: 12px; }
+.wl-res.taken { background: var(--surface); color: var(--muted); border: 1px solid var(--line); }
+.wl-res.grp { background: var(--both); }
+.wl-res.hid { background: var(--surface); color: var(--muted); border: 1px dashed var(--line); }
+.wl-tile.taken { opacity: .55; }
+.wl-share { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; background: color-mix(in srgb, var(--accent) 10%, var(--surface)); border: 1px solid var(--accent); border-radius: var(--r); padding: 11px 12px; margin-top: 12px; color: var(--fg); }
+.wl-share .ic { width: 20px; height: 20px; flex: none; }
+.wl-share b { display: block; font-weight: 600; font-size: 14.5px; }
+.wl-share small { color: var(--muted); font-size: 12.5px; }
+.wl-opt { display: flex; justify-content: space-between; gap: 12px; align-items: center; font-size: 14px; padding: 3px 0; min-width: 0; }
+.wl-opt > span { min-width: 0; overflow-wrap: anywhere; }
+.wl-opt small { display: block; color: var(--muted); font-size: 12px; }
+.wl-sw { width: 44px; height: 26px; border-radius: 13px; background: var(--line); position: relative; flex: none; border: 0; padding: 0; }
+.wl-sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .15s; }
+.wl-sw[aria-checked="true"] { background: var(--both); }
+.wl-sw[aria-checked="true"]::after { left: 21px; }
+.wl-people { display: grid; gap: 6px; }
+.wl-person { display: flex; gap: 9px; align-items: center; font-size: 14px; }
+.wl-person small { color: var(--muted); margin-left: auto; font-size: 12px; }
+.wl-person .av { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 600; color: var(--on-bright); background: var(--both); flex: none; }
+.wl-bday { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; }
+.wl-bday select { width: 100%; }
+.wl-sub { color: var(--muted); font-size: 13px; margin-top: 8px; }
+.guest-mode .bnav, .guest-mode #dock, .guest-mode #chips, .guest-mode #viewer { display: none !important; }
 .wl-rt { display: block; font-weight: 500; font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; }
 .wl-tile .meta, .wl-rb .meta, .wl-sheet .meta { margin-top: 0; }
 .wl-price { color: var(--fg); font-weight: 600; }
@@ -1530,6 +1553,7 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
 
   var lastExpanded = null;
   function renderAll() {
+    if (guest) { renderGuest(); return; }
     if (expanded !== lastExpanded) { subOpen = {}; cmOpen = {}; lastExpanded = expanded; }
     autosync();
     renderHeader();
@@ -1553,6 +1577,7 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
   var tg = window.Telegram && window.Telegram.WebApp;
   if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} try { if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch (e) {} }
   var sb = null, ready = false, me = null, inviteCode = '', justCreated = false;
+  var myUid = '', guestToken = '';
   var snap = {}, listSnap = {}, tq = {}, inflight = 0, reloadTimer = null, settingsEl = null;
 
   function uid() {
@@ -1609,7 +1634,10 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
       var sess = await r.json();
       var st = await sb.auth.setSession({ access_token: sess.access_token, refresh_token: sess.refresh_token });
       if (st.error) throw st.error;
-      inviteCode = new URLSearchParams(location.search).get('code') || sess.start_param || '';
+      if (st.data && st.data.user) myUid = st.data.user.id;
+      var qs = new URLSearchParams(location.search), sp = sess.start_param || '';
+      guestToken = qs.get('w') || (/^w_/.test(sp) ? sp.slice(2) : '');
+      inviteCode = qs.get('code') || (/^w_/.test(sp) ? '' : sp);
       await loadMe();
     } catch (e) {
       console.error(e);
@@ -1621,7 +1649,23 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
     var r = await sb.rpc('me');
     if (r.error) throw r.error;
     me = r.data;
-    if (!me) { onboarding(); return; }
+    // Ссылка на чужой (или свой) вишлист
+    if (guestToken) {
+      var tok = guestToken; guestToken = '';
+      var g = await sb.rpc('guest_open', { p_token: tok });
+      if (!g.error && g.data && g.data.role === 'guest') { await openGuest(g.data.share_id); return; }
+      if (!g.error && g.data) { tab = 'wish'; wlSeg = 'gifts'; wlWho = g.data.role === 'owner' ? 'mine' : 'theirs'; }
+      else if (!g.error && !me) {
+        gateCard('Ссылка не работает', 'Похоже, владелец вишлиста сбросил ссылку. Попросите прислать новую.', []);
+        return;
+      }
+    }
+    if (!me) {
+      // Человек не в паре, но ему уже открывали вишлист: показываем его сразу
+      var gl = await sb.rpc('guest_lists');
+      if (!gl.error && gl.data && gl.data.length) { await openGuest(gl.data[0].share_id); return; }
+      onboarding(); return;
+    }
     applyMe();
     await loadAll();
     startRealtime();
@@ -1768,7 +1812,7 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
   }
   function startRealtime() {
     var ch = sb.channel('nashi-dela');
-    ['tasks', 'comments', 'lists', 'wishes', 'watch_items', 'goals', 'goal_deposits'].forEach(function (tb) {
+    ['tasks', 'comments', 'lists', 'wishes', 'wish_claims', 'watch_items', 'goals', 'goal_deposits'].forEach(function (tb) {
       ch.on('postgres_changes', { event: '*', schema: 'public', table: tb }, function () { scheduleReload(); });
     });
     ch.on('postgres_changes', { event: '*', schema: 'public', table: 'members' }, async function () {
@@ -2209,9 +2253,10 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
 
   /* ======================= Вишлист: Подарки, Посмотреть, Вместе =======================
      Пишем в базу сразу при каждом действии (без снимков, как у задач) и обновляем локальную копию.
-     Брони подарков (wish_reservations) видит только даритель: так работает тайна подарка. */
+     Брони подарков (wish_claims) видят даритель и партнёр владельца, сам владелец — никогда.
+     Гости (друзья и родные по ссылке) видят только открытые для них желания; всё для них идёт через функции в базе. */
   var W = { wishes: [], watch: [], goals: [], deposits: [] };
-  var myRes = {}, photoUrl = {}, wlMissing = false, wlSheet = null;
+  var claims = {}, share = null, guest = null, gChip = 'all', photoUrl = {}, wlMissing = false, wlSheet = null;
   var wlSeg = 'gifts', wlWho = 'all', wlKind = 'all';
   var WANT = ['', 'Было бы мило', 'Хочу', 'Мечтаю'];
   var KIND = { film: 'Фильм', series: 'Сериал' };
@@ -2219,6 +2264,10 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
   var IC2 = {
     gift: svg('<path d="M19.5 12v7.5a1 1 0 01-1 1h-13a1 1 0 01-1-1V12"/><rect x="3" y="7.5" width="18" height="4.5" rx="1"/><path d="M12 7.5v13M12 7.5H8.2a2.2 2.2 0 110-4.4c2.5 0 3.8 4.4 3.8 4.4zM12 7.5h3.8a2.2 2.2 0 100-4.4c-2.5 0-3.8 4.4-3.8 4.4z"/>'),
     lock: svg('<rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>'),
+    share: svg('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>'),
+    users: svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.6a3.5 3.5 0 010 6.8M21.5 20a6.5 6.5 0 00-4-6"/>'),
+    eyeoff: svg('<path d="M3 3l18 18M10.6 5.1A10 10 0 0112 5c6.4 0 10 7 10 7a17 17 0 01-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.8 9.8 0 005.4-1.6"/><path d="M9.9 9.9a3 3 0 004.2 4.2"/>'),
+    check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
     link: svg('<path d="M10 14a4.5 4.5 0 006.4.4l3-3a4.5 4.5 0 00-6.4-6.4l-1.5 1.5"/><path d="M14 10a4.5 4.5 0 00-6.4-.4l-3 3a4.5 4.5 0 006.4 6.4l1.5-1.5"/>'),
     coin: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M9.6 9.8h3.6a1.4 1.4 0 010 2.8h-2.4a1.4 1.4 0 000 2.8h3.7"/>'),
     camera: svg('<path d="M4 8.5A1.5 1.5 0 015.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0120 8.5v9a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 17.5z"/><circle cx="12" cy="13" r="3.5"/>'),
@@ -2291,7 +2340,7 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
   function wlLoad() {
     return Promise.all([
       sb.from('wishes').select('*').order('created_at'),
-      sb.from('wish_reservations').select('*'),
+      sb.from('wish_claims').select('wish_id,user_id,name,kind,created_at').order('created_at'),
       sb.from('watch_items').select('*').order('created_at'),
       sb.from('goals').select('*').order('created_at'),
       sb.from('goal_deposits').select('*').order('created_at')
@@ -2304,17 +2353,24 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
       }
       wlMissing = false;
       W.wishes = res[0].data || [];
-      myRes = {}; (res[1].data || []).forEach(function (r) { myRes[r.wish_id] = true; });
+      claims = {};
+      (res[1].data || []).forEach(function (c) {
+        (claims[c.wish_id] = claims[c.wish_id] || []).push({ name: c.name, kind: c.kind, mine: c.user_id === myUid });
+      });
       W.watch = (res[2].data || []).map(function (m) { m.likes = m.likes || []; m.rating = m.rating || {}; return m; });
       W.goals = res[3].data || [];
       W.deposits = res[4].data || [];
-      return wlPhotos();
+      return Promise.all([wlPhotos(), loadShare()]);
     });
   }
-  function wlPhotos() {
+  function loadShare() {
+    return sb.rpc('wish_share_get').then(function (r) { if (!r.error) share = r.data; }, function () {});
+  }
+  function wlPhotos() { return signPhotos(W.wishes.concat(W.goals)); }
+  function signPhotos(items) {
     var need = [];
-    W.wishes.concat(W.goals).forEach(function (x) { if (x.photo && !photoUrl[x.photo] && need.indexOf(x.photo) < 0) need.push(x.photo); });
-    if (!need.length) return;
+    items.forEach(function (x) { if (x.photo && !photoUrl[x.photo] && need.indexOf(x.photo) < 0) need.push(x.photo); });
+    if (!need.length) return Promise.resolve();
     return sb.storage.from('wishes').createSignedUrls(need, 6 * 3600).then(function (r) {
       (r.data || []).forEach(function (x) { if (x.signedUrl) photoUrl[x.path] = x.signedUrl; });
     }).catch(function (e) { console.error(e); });
@@ -2459,9 +2515,21 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
   /* ---------- Подарки ---------- */
   function renderGifts(main) {
     chipRow(main, [{ k: 'all', t: 'Все' }, { k: 'mine', t: 'Мои', dot: viewer }, { k: 'theirs', t: NAMES[other()], dot: other() }], wlWho, function (k) { wlWho = k; });
+    if (wlWho !== 'theirs' && share) {
+      var mineOpen = W.wishes.filter(function (w) { return w.owner_id === me.member_id && !w.gifted; });
+      var vis = mineOpen.filter(function (w) { return w.guests_visible !== false; }).length;
+      var sh = el('button', 'wl-share'); sh.type = 'button'; sh.innerHTML = IC2.share;
+      var tx = el('span'); tx.appendChild(el('b', null, 'Поделиться вишлистом'));
+      tx.appendChild(el('small', null, share.guests.length
+        ? 'Гостей: ' + share.guests.length + ' · видно ' + vis + ' из ' + mineOpen.length
+        : 'Друзья и родные увидят, что подарить'));
+      sh.appendChild(tx);
+      sh.addEventListener('click', shareSheet);
+      main.appendChild(sh);
+    }
     main.appendChild(lockNote(me.partner
-      ? 'Что вы готовите в подарок, ' + NAMES[other()] + ' не видит. И вы не видите, что выбрали из ваших желаний.'
-      : 'Когда партнёр присоединится, он увидит ваши желания и сможет тайно выбрать подарок.'));
+      ? 'Кто что выбрал из ваших желаний, вы не узнаете: ни про партнёра, ни про гостей. А в списке «' + NAMES[other()] + '» видны все брони, чтобы не купить подарок дважды.'
+      : 'Кто что выбрал из ваших желаний, вы не узнаете. Сюрприз сохраняется.'));
     function ok(w) {
       var mine = w.owner_id === me.member_id;
       return wlWho === 'all' || (wlWho === 'mine' ? mine : !mine);
@@ -2497,8 +2565,10 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
     b.addEventListener('click', function () { wishDetail(w); });
     b.appendChild(thumb(w.photo, '🎁', 'tile'));
     b.appendChild(el('span', 'av wl-av ' + own, NAMES[own].charAt(0)));
-    if (w.owner_id !== me.member_id && myRes[w.id]) {
-      var r = el('span', 'wl-res'); r.innerHTML = IC2.lock; r.appendChild(document.createTextNode('Дарю я')); b.appendChild(r);
+    if (w.owner_id !== me.member_id) addBadge(b, claims[w.id]);
+    else if (w.guests_visible === false) {
+      var r = el('span', 'wl-res hid'); r.innerHTML = IC2.eyeoff;
+      r.appendChild(document.createTextNode('Не для гостей')); b.appendChild(r);
     }
     b.appendChild(el('span', 'wl-rt', w.title));
     var m = el('span', 'meta');
@@ -2520,37 +2590,312 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
       var bs = el('div', 'wl-btns');
       if (mine) {
         sh.appendChild(lockNote(w.gifted ? 'Это желание вам подарили. Можно удалить его или оставить на память.' : 'Кто дарит это желание, останется сюрпризом. Вы узнаете, когда получите подарок.'));
+        if (!w.gifted && w.guests_visible === false) sh.appendChild(lockNote('Гости это желание не видят. Изменить можно в «Поделиться вишлистом».'));
         if (w.link) bs.appendChild(btn('btn sec', IC2.link, 'Открыть ' + (hostOf(w.link) || 'ссылку'), function () { openLink(w.link); }));
         if (!w.gifted) bs.appendChild(btn('btn sec', IC.pen, 'Изменить', function () { wishForm(w); }));
         bs.appendChild(btn('btn sec wl-danger', IC.trash, 'Удалить', function () { deleteLater('wishes', 'wishes', w, 'Желание удалено'); }));
       } else if (w.gifted) {
         sh.appendChild(lockNote('Подарено ' + (w.gifted_at ? shortDt(w.gifted_at) : '') + '.'));
-      } else if (myRes[w.id]) {
-        sh.appendChild(lockNote('Вы готовите этот подарок. ' + NAMES[other()] + ' об этом не знает.'));
-        bs.appendChild(btn('btn', IC2.task, 'Задача «Купить», видна только мне', function () { privateTask(w); }));
-        if (w.link) bs.appendChild(btn('btn sec', IC2.link, 'Открыть ' + (hostOf(w.link) || 'ссылку'), function () { openLink(w.link); }));
-        bs.appendChild(btn('btn sec', IC.check, 'Подарено', function () { markGifted(w); }));
-        bs.appendChild(btn('btn sec', null, 'Передумал(а) дарить', function () { toggleRes(w); }));
       } else {
-        sh.appendChild(lockNote(NAMES[other()] + ' не узнает, что вы выбрали этот подарок.'));
-        bs.appendChild(btn('btn', IC2.gift, 'Подарю это', function () { toggleRes(w); }));
-        if (w.link) bs.appendChild(btn('btn sec', IC2.link, 'Открыть ' + (hostOf(w.link) || 'ссылку'), function () { openLink(w.link); }));
+        claimBlock(sh, bs, w, claims[w.id] || [], NAMES[memberSlot(w.owner_id) || other()], {
+          claim: function (kind) { claimWish(w, kind, NAMES[memberSlot(w.owner_id) || other()], coupleClaimDone); },
+          unclaim: function () { unclaimWish(w, coupleClaimDone); },
+          extra: function (mineKind) {
+            bs.appendChild(btn('btn', IC2.task, 'Задача «Купить», видна только мне', function () { privateTask(w); }));
+            if (mineKind === 'gift') bs.appendChild(btn('btn sec', IC.check, 'Подарено', function () { markGifted(w); }));
+          }
+        });
       }
+
       sh.appendChild(bs);
     });
   }
-  function toggleRes(w) {
-    if (myRes[w.id]) {
-      delete myRes[w.id];
-      run(sb.from('wish_reservations').delete().eq('wish_id', w.id));
-      toast('Бронь снята', null);
-    } else {
-      myRes[w.id] = true;
-      run(sb.from('wish_reservations').insert({ wish_id: w.id }));
-      toast('Вы дарите «' + w.title + '». ' + NAMES[other()] + ' об этом не узнает', null);
-    }
-    renderAll(); wishDetail(w);
+  /* ---------- Брони: общие для партнёра и гостей. list — [{ name, kind: 'gift'|'group', mine }] ---------- */
+  function claimState(list) {
+    list = list || [];
+    return {
+      mine: list.filter(function (c) { return c.mine; })[0] || null,
+      gift: list.filter(function (c) { return c.kind === 'gift' && !c.mine; })[0] || null,
+      group: list.filter(function (c) { return c.kind === 'group'; })
+    };
   }
+  function addBadge(b, list) {
+    var s = claimState(list), cls, icon, t;
+    if (s.mine && s.mine.kind === 'gift') { cls = ''; icon = IC2.lock; t = 'Дарю я'; }
+    else if (s.mine) { cls = 'grp'; icon = IC2.users; t = 'Скидываюсь'; }
+    else if (s.gift) { cls = 'taken'; icon = IC2.check; t = 'Выбрал(а) ' + firstWord(s.gift.name); b.classList.add('taken'); }
+    else if (s.group.length) { cls = 'grp'; icon = IC2.users; t = 'Скидываются ' + s.group.length; }
+    else return;
+    var r = el('span', 'wl-res ' + cls); r.innerHTML = icon; r.appendChild(document.createTextNode(t)); b.appendChild(r);
+  }
+  function claimBlock(sh, bs, w, list, owner, act) {
+    var s = claimState(list);
+    function linkBtn() { if (w.link) bs.appendChild(btn('btn sec', IC2.link, 'Открыть ' + (hostOf(w.link) || 'ссылку'), function () { openLink(w.link); })); }
+    if (s.mine && s.mine.kind === 'gift') {
+      sh.appendChild(lockNote('Вы дарите этот подарок. ' + owner + ' об этом не знает, остальные видят ваше имя и не купят его второй раз.'));
+      if (act.extra) act.extra('gift');
+      linkBtn();
+      bs.appendChild(btn('btn sec', null, 'Передумал(а) дарить', act.unclaim));
+    } else if (s.gift) {
+      sh.appendChild(lockNote('Этот подарок уже выбрал(а) ' + s.gift.name + '. Посмотрите другие желания.'));
+      linkBtn();
+    } else if (s.group.length) {
+      var f = el('div', 'f'); f.appendChild(el('span', null, 'Скидываются: ' + s.group.length));
+      var ppl = el('div', 'wl-people');
+      s.group.forEach(function (c) {
+        var p = el('div', 'wl-person');
+        p.appendChild(el('span', 'av', c.mine ? 'Я' : c.name.charAt(0)));
+        p.appendChild(document.createTextNode(c.mine ? 'Вы' : c.name));
+        ppl.appendChild(p);
+      });
+      f.appendChild(ppl); sh.appendChild(f);
+      sh.appendChild(lockNote(owner + ' не видит, кто скидывается. Когда кто-то присоединяется, остальным пишет бот: о сумме договоритесь в Telegram.'));
+      if (s.mine) {
+        if (act.extra) act.extra('group');
+        linkBtn();
+        bs.appendChild(btn('btn sec', null, 'Не скидываюсь', act.unclaim));
+      } else {
+        bs.appendChild(btn('btn', IC2.users, 'Скинуться вместе', function () { act.claim('group'); }));
+        linkBtn();
+      }
+    } else {
+      sh.appendChild(lockNote(owner + ' не узнает, что вы выбрали этот подарок.'));
+      bs.appendChild(btn('btn', IC2.gift, 'Подарю это', function () { act.claim('gift'); }));
+      bs.appendChild(btn('btn sec', IC2.users, 'Предложить скинуться', function () { act.claim('group'); }));
+      linkBtn();
+    }
+  }
+  function claimWish(w, kind, owner, done) {
+    inflight++;
+    sb.rpc('claim_wish', { p_wish: w.id, p_kind: kind }).then(function (r) {
+      inflight--;
+      if (r.error) {
+        console.error(r.error);
+        toast(/taken/.test(r.error.message || '') ? 'Этот подарок только что выбрал кто-то другой' : 'Не удалось сохранить', null);
+        done(w, null); return;
+      }
+      done(w, r.data);
+      toast(kind === 'gift' ? 'Вы дарите «' + w.title + '». ' + owner + ' не узнает' : 'Вы скидываетесь на «' + w.title + '»', null);
+    }, function (e) { inflight--; console.error(e); toast('Нет связи. Попробуйте ещё раз', null); });
+  }
+  function unclaimWish(w, done) {
+    inflight++;
+    sb.rpc('unclaim_wish', { p_wish: w.id }).then(function (r) {
+      inflight--;
+      if (r.error) { console.error(r.error); toast('Не удалось сохранить', null); done(w, null); return; }
+      done(w, r.data);
+      toast('Бронь снята, подарок снова свободен', null);
+    }, function (e) { inflight--; console.error(e); toast('Нет связи. Попробуйте ещё раз', null); });
+  }
+  function coupleClaimDone(w, list) {
+    if (list) { claims[w.id] = list; renderAll(); wishDetail(w); }
+    else { wlClose(); scheduleReload(300); }
+  }
+
+  /* ---------- Поделиться вишлистом (владелец) ---------- */
+  var MONTHS_GEN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+  function bdayText(d) { var p = String(d || '').split('-'); return p.length === 3 ? Number(p[2]) + ' ' + MONTHS_GEN[Number(p[1]) - 1] : ''; }
+  function askConfirm(msg, fn) {
+    if (tg && tg.showConfirm) { try { tg.showConfirm(msg, function (ok) { if (ok) fn(); }); return; } catch (e) {} }
+    if (window.confirm(msg)) fn();
+  }
+  function swBtn(on, label, fn) {
+    var b = el('button', 'wl-sw'); b.type = 'button';
+    b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(!!on)); b.setAttribute('aria-label', label);
+    b.addEventListener('click', function () { var v = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', String(v)); fn(v); });
+    return b;
+  }
+  function optRow(text, sub, sw) {
+    var r = el('div', 'wl-opt'), t = el('span', null, text);
+    if (sub) t.appendChild(el('small', null, sub));
+    r.appendChild(t); r.appendChild(sw);
+    return r;
+  }
+  function shareUpdate(birthday, auto, msg) {
+    return sb.rpc('wish_share_update', { p_birthday: birthday, p_auto: auto }).then(function (r) {
+      if (r.error) { console.error(r.error); toast('Не удалось сохранить', null); return; }
+      share = r.data; renderAll();
+      if (msg) toast(msg, null);
+    }, function (e) { console.error(e); toast('Нет связи. Попробуйте ещё раз', null); });
+  }
+  function shareSheet() {
+    if (!share) return;
+    wlOpen('Поделиться вишлистом', function (sh) {
+      var link = 'https://t.me/' + cfg.BOT_USERNAME + '?start=w_' + share.token;
+      var f = el('div', 'f'); f.appendChild(el('span', null, 'Ссылка для друзей и родных')); f.appendChild(el('div', 'linkbox', link)); sh.appendChild(f);
+      var row = el('div', 'row2');
+      row.appendChild(btn('btn', null, 'Отправить', function () {
+        var u = 'https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent('Мой вишлист: выберите подарок, я не узнаю, кто что выбрал 🎁');
+        if (tg && tg.openTelegramLink) tg.openTelegramLink(u); else window.open(u, '_blank');
+      }));
+      row.appendChild(btn('btn sec', null, 'Скопировать', function () {
+        try { navigator.clipboard.writeText(link).then(function () { toast('Ссылка скопирована', null); }, function () { toast('Выделите ссылку и скопируйте вручную', null); }); }
+        catch (e) { toast('Выделите ссылку и скопируйте вручную', null); }
+      }));
+      sh.appendChild(row);
+
+      // День рождения: год не нужен, храним как 2000-ММ-ДД
+      var bf = el('div', 'f'); bf.appendChild(el('span', null, 'День рождения. За неделю бот напомнит гостям, которые ещё не выбрали подарок'));
+      var bd = el('div', 'wl-bday'), dSel = el('select'), mSel = el('select');
+      dSel.setAttribute('aria-label', 'День'); mSel.setAttribute('aria-label', 'Месяц');
+      var cur = String(share.birthday || '').split('-');
+      dSel.appendChild(new Option('День', ''));
+      for (var d = 1; d <= 31; d++) dSel.appendChild(new Option(String(d), (d < 10 ? '0' : '') + d));
+      mSel.appendChild(new Option('Месяц', ''));
+      MONTHS_GEN.forEach(function (m, i) { mSel.appendChild(new Option(m, (i < 9 ? '0' : '') + (i + 1))); });
+      if (cur.length === 3) { dSel.value = cur[2]; mSel.value = cur[1]; }
+      function saveB() {
+        var dv = dSel.value, mv = mSel.value;
+        if (!!dv !== !!mv) return;
+        var val = dv ? '2000-' + mv + '-' + dv : null;
+        if (val && new Date(val + 'T12:00:00').getMonth() + 1 !== Number(mv)) { toast('Такой даты нет', null); return; }
+        if (val === (share.birthday || null)) return;
+        shareUpdate(val, share.auto_visible, val ? 'День рождения: ' + bdayText(val) : 'Дата убрана');
+      }
+      dSel.addEventListener('change', saveB); mSel.addEventListener('change', saveB);
+      bd.appendChild(dSel); bd.appendChild(mSel); bf.appendChild(bd); sh.appendChild(bf);
+
+      sh.appendChild(optRow('Новые желания сразу видны гостям', 'Иначе включаете каждое вручную', swBtn(share.auto_visible, 'Новые желания сразу видны гостям', function (v) {
+        share.auto_visible = v; shareUpdate(share.birthday || null, v);
+      })));
+
+      var mineOpen = W.wishes.filter(function (w) { return w.owner_id === me.member_id && !w.gifted; }).reverse();
+      if (mineOpen.length) {
+        var vf = el('div', 'f'); vf.appendChild(el('span', null, 'Что видно гостям'));
+        mineOpen.forEach(function (w) {
+          vf.appendChild(optRow(w.title, null, swBtn(w.guests_visible !== false, 'Видно гостям: ' + w.title, function (v) {
+            w.guests_visible = v;
+            run(sb.from('wishes').update({ guests_visible: v }).eq('id', w.id));
+            renderAll();
+          })));
+        });
+        sh.appendChild(vf);
+      }
+
+      var gf = el('div', 'f'); gf.appendChild(el('span', null, share.guests.length ? 'Открывали ссылку' : 'Ссылку пока никто не открывал'));
+      if (share.guests.length) {
+        var ppl = el('div', 'wl-people');
+        share.guests.forEach(function (g) {
+          var p = el('div', 'wl-person');
+          p.appendChild(el('span', 'av', g.name.charAt(0)));
+          p.appendChild(document.createTextNode(g.name));
+          p.appendChild(el('small', null, shortDt(g.last_seen)));
+          ppl.appendChild(p);
+        });
+        gf.appendChild(ppl);
+      }
+      sh.appendChild(gf);
+      sh.appendChild(btn('btn sec wl-danger', null, 'Сбросить ссылку', function () {
+        askConfirm('Старая ссылка перестанет работать, и гости потеряют доступ к вишлисту. Их брони сохранятся.', function () {
+          sb.rpc('wish_share_reset').then(function (r) {
+            if (r.error) { console.error(r.error); toast('Не удалось сбросить ссылку', null); return; }
+            share = r.data; renderAll(); shareSheet();
+            toast('Готово: старая ссылка больше не работает', null);
+          });
+        });
+      }));
+    });
+  }
+
+  /* ---------- Режим гостя: чужой вишлист по ссылке ---------- */
+  async function openGuest(shareId) {
+    var r = await sb.rpc('guest_wishlist', { p_share: shareId });
+    if (r.error) throw r.error;
+    var gl = await sb.rpc('guest_lists');
+    guest = { share: shareId, data: r.data, lists: gl.error ? [] : (gl.data || []) };
+    ready = false;
+    document.body.classList.add('guest-mode');
+    await signPhotos(guest.data.wishes);
+    gate.hidden = true;
+    renderGuest();
+  }
+  function refreshGuest() {
+    if (!guest) return;
+    sb.rpc('guest_wishlist', { p_share: guest.share }).then(function (r) {
+      if (r.error) { console.error(r.error); toast('Не удалось обновить. Возможно, ссылку сбросили', null); return; }
+      guest.data = r.data;
+      return signPhotos(guest.data.wishes).then(function () { if (!wlSheet) renderGuest(); });
+    }, function (e) { console.error(e); });
+  }
+  function exitGuest() {
+    guest = null;
+    document.body.classList.remove('guest-mode');
+    document.querySelector('.top h1').textContent = 'Наши дела';
+    gateCard('Наши дела', 'Загрузка…', []);
+    loadMe().catch(function (e) { console.error(e); gateCard('Не удалось войти', 'Проверьте интернет и попробуйте ещё раз.', [{ t: 'Повторить', fn: boot }]); });
+  }
+  function renderGuest() {
+    var d = guest.data, main = document.getElementById('main'), owner = firstWord(d.owner_name);
+    document.querySelector('.top h1').textContent = 'Вишлист: ' + owner;
+    renderTheme();
+    main.textContent = '';
+    if (me) {
+      var back = el('button', 'pill'); back.type = 'button'; back.textContent = '← Мои дела';
+      back.style.marginTop = '10px';
+      back.addEventListener('click', exitGuest);
+      main.appendChild(back);
+    }
+    if (guest.lists.length > 1) {
+      chipRow(main, guest.lists.map(function (l) { return { k: l.share_id, t: firstWord(l.owner_name) }; }), guest.share, function (k) {
+        if (k !== guest.share) openGuest(k).catch(function (e) { console.error(e); toast('Не удалось открыть', null); });
+      });
+    }
+    var free = d.wishes.filter(function (w) { return !w.claims.some(function (c) { return c.kind === 'gift'; }); }).length;
+    main.appendChild(lockNote(owner + ' не видит, кто что выбрал. Свободно ' + free + ' из ' + d.wishes.length + '.'));
+    if (d.birthday) main.appendChild(el('div', 'wl-sub', '🎂 День рождения: ' + bdayText(d.birthday)));
+    chipRow(main, [{ k: 'all', t: 'Все' }, { k: 'free', t: 'Свободные' }, { k: 'mine', t: 'Мои' }], gChip, function (k) { gChip = k; });
+    var list = d.wishes.filter(function (w) {
+      if (gChip === 'free') return !w.claims.length;
+      if (gChip === 'mine') return w.claims.some(function (c) { return c.mine; });
+      return true;
+    });
+    if (!list.length) {
+      wlEmpty(main, gChip === 'all' ? 'Пока пусто' : 'Ничего нет',
+        gChip === 'all' ? owner + ' ещё не добавил(а) желаний для гостей.' : gChip === 'mine' ? 'Вы пока ничего не выбрали.' : 'Свободных желаний не осталось.');
+      return;
+    }
+    var grid = el('div', 'wl-grid');
+    list.forEach(function (w) {
+      var b = el('button', 'wl-tile'); b.type = 'button';
+      b.addEventListener('click', function () { guestDetail(w); });
+      b.appendChild(thumb(w.photo, '🎁', 'tile'));
+      b.appendChild(el('span', 'av wl-av ' + (d.owner_slot || 'him'), owner.charAt(0)));
+      addBadge(b, w.claims);
+      b.appendChild(el('span', 'wl-rt', w.title));
+      var m = el('span', 'meta');
+      if (w.price != null) m.appendChild(el('span', 'wl-price', money(w.price)));
+      m.appendChild(hearts(w.want));
+      b.appendChild(m);
+      grid.appendChild(b);
+    });
+    main.appendChild(grid);
+  }
+  function guestDetail(w) {
+    var owner = firstWord(guest.data.owner_name);
+    wlOpen('Желание: ' + owner, function (sh) {
+      sh.appendChild(thumb(w.photo, '🎁', 'hero'));
+      sh.appendChild(el('div', 'wl-dtitle', w.title));
+      var m = el('div', 'meta');
+      if (w.price != null) m.appendChild(el('span', 'wl-price', money(w.price)));
+      var hw = el('span'); hw.appendChild(hearts(w.want)); hw.appendChild(document.createTextNode(WANT[w.want])); m.appendChild(hw);
+      sh.appendChild(m);
+      if (w.note) sh.appendChild(el('div', 'wl-note-t', w.note));
+      var bs = el('div', 'wl-btns');
+      claimBlock(sh, bs, w, w.claims, owner, {
+        claim: function (kind) { claimWish(w, kind, owner, guestClaimDone); },
+        unclaim: function () { unclaimWish(w, guestClaimDone); }
+      });
+      sh.appendChild(bs);
+    });
+  }
+  function guestClaimDone(w, list) {
+    if (list) { w.claims = list; renderGuest(); guestDetail(w); }
+    else { wlClose(); refreshGuest(); }
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && guest && !wlSheet) refreshGuest();
+  });
+
   function markGifted(w) {
     w.gifted = true; w.gifted_at = new Date().toISOString();
     run(sb.from('wishes').update({ gifted: true, gifted_at: w.gifted_at }).eq('id', w.id));
@@ -2589,7 +2934,7 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
             toast('Сохранено', null);
           } else {
             var id = uid();
-            W.wishes.push(Object.assign({ id: id, owner_id: me.member_id, gifted: false, gifted_at: null, created_at: new Date().toISOString() }, row));
+            W.wishes.push(Object.assign({ id: id, owner_id: me.member_id, gifted: false, gifted_at: null, created_at: new Date().toISOString(), guests_visible: share ? share.auto_visible : true }, row));
             run(sb.from('wishes').insert(Object.assign({ id: id }, row)));
             if (wlWho === 'theirs') wlWho = 'all';
             toast(me.partner ? 'Желание добавлено. ' + NAMES[other()] + ' получит сообщение' : 'Желание добавлено', null);
