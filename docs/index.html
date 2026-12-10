@@ -969,22 +969,41 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
     { k: 'wish', t: 'Вишлист', i: navIcon('<path d="M19.5 12v7.5a1 1 0 01-1 1h-13a1 1 0 01-1-1V12"/><rect x="3" y="7.5" width="18" height="4.5" rx="1"/><path d="M12 7.5v13M12 7.5H8.2a2.2 2.2 0 110-4.4c2.5 0 3.8 4.4 3.8 4.4zM12 7.5h3.8a2.2 2.2 0 100-4.4c-2.5 0-3.8 4.4-3.8 4.4z"/>') }
   ];
   var PHOTO = { him: '', her: '' };
-  /* Аватар: фото из Telegram, а если его нет или оно не загрузилось — буква на цветном фоне */
+  /* Фото профилей грузим один раз и держим готовыми в памяти. Экран перерисовывается часто
+     (например, при разворачивании задачи), и без этого каждая аватарка заново ждала бы фото и мигала. */
+  var PHC = {}, PHIMG = {};   // адрес фото -> 'loading' | 'ok' | 'fail'; сами картинки, чтобы не выгружались
+  function loadPhoto(url) {
+    if (!url || PHC[url]) return;
+    PHC[url] = 'loading';
+    var im = new Image(); im.referrerPolicy = 'no-referrer'; PHIMG[url] = im;
+    im.onload = function () {
+      (im.decode ? im.decode() : Promise.resolve()).catch(function () {}).then(function () {
+        PHC[url] = 'ok';
+        document.querySelectorAll('.av[data-ph]').forEach(function (a) { if (a.getAttribute('data-ph') === url) fillPhoto(a, url); });
+      });
+    };
+    im.onerror = function () { PHC[url] = 'fail'; };
+    im.src = url;
+  }
+  function fillPhoto(a, url) {
+    a.removeAttribute('data-ph');
+    if (a.querySelector('img')) return;
+    var img = el('img'); img.alt = ''; img.referrerPolicy = 'no-referrer'; img.decoding = 'sync'; img.src = url;
+    a.appendChild(img); a.classList.add('ph');
+  }
+  /* Аватар: фото из Telegram, а пока его нет или если оно не загрузилось — буква на цветном фоне */
   function avatar(cls, name, photo) {
     var a = el('span', 'av ' + cls, String(name || '?').charAt(0).toUpperCase());
-    if (photo) {
-      var im = el('img'); im.alt = ''; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer';
-      im.onerror = function () { im.remove(); a.classList.remove('ph'); };
-      im.src = photo;
-      a.classList.add('ph'); a.appendChild(im);
-    }
+    if (photo && PHC[photo] === 'ok') fillPhoto(a, photo);
+    else if (photo && PHC[photo] !== 'fail') { a.setAttribute('data-ph', photo); loadPhoto(photo); }
     return a;
   }
   function slotAv(k, extra) { return avatar(k + (extra ? ' ' + extra : ''), NAMES[k], PHOTO[k]); }
   /* Значок человека в строках: мини-фото, если оно есть, иначе цветная точка, как раньше */
+  function hasPhoto(k) { return !!PHOTO[k] && PHC[PHOTO[k]] !== 'fail'; }
   function pdot(k) {
-    if ((k === 'him' || k === 'her') && PHOTO[k]) return slotAv(k, 'mini');
-    if (k === 'both' && PHOTO.him && PHOTO.her) {
+    if ((k === 'him' || k === 'her') && hasPhoto(k)) return slotAv(k, 'mini');
+    if (k === 'both' && hasPhoto('him') && hasPhoto('her')) {
       var p = el('span', 'av-pair'); p.appendChild(slotAv('him', 'mini')); p.appendChild(slotAv('her', 'mini')); return p;
     }
     return el('span', 'dot ' + k);
@@ -1650,6 +1669,7 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
     NAMES[o] = me.partner ? firstWord(me.partner.name) : 'Партнёр';
     PHOTO[me.slot] = me.photo || '';
     PHOTO[o] = me.partner && me.partner.photo || '';
+    loadPhoto(PHOTO.him); loadPhoto(PHOTO.her);
   }
 
   async function boot() {

@@ -76,11 +76,14 @@ Deno.serve(async (req) => {
   }
 
   // 3. Фото профиля из Telegram (нет, если человек скрыл его в настройках приватности).
-  //    Обновляем при каждом входе; ошибка здесь не мешает войти.
+  //    Записываем уже после ответа: вход не ждёт базу. Ошибка здесь не мешает войти.
   const photo = typeof user.photo_url === "string" && /^https:\/\//.test(user.photo_url) ? user.photo_url.slice(0, 500) : null;
   if (data.user?.id) {
-    const up = await admin.from("profiles").upsert({ user_id: data.user.id, photo, updated_at: new Date().toISOString() });
-    if (up.error) console.error("profiles", up.error.message);
+    const job = Promise.resolve(admin.from("profiles").upsert({ user_id: data.user.id, photo, updated_at: new Date().toISOString() }))
+      .then((up) => { if (up.error) console.error("profiles", up.error.message); }, (e) => console.error("profiles", e));
+    // deno-lint-ignore no-explicit-any
+    const rt = (globalThis as any).EdgeRuntime;
+    if (rt?.waitUntil) rt.waitUntil(job); else await job;
   }
 
   return json({
