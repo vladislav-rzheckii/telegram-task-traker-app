@@ -35,7 +35,7 @@ Deno.serve(async (req) => {
   const text: string = msg.text.trim();
   let reply = "";
   let url = APP_URL;
-  let button = "Открыть «Наши дела»";
+  let button = "Открыть «На двоих»";
 
   if (text.startsWith("/start")) {
     const code = text.split(/\s+/)[1];
@@ -52,12 +52,12 @@ Deno.serve(async (req) => {
       }
     } else if (code && /^[a-z0-9]{6,32}$/i.test(code)) {
       url = `${APP_URL}?code=${encodeURIComponent(code)}`;
-      reply = "Вас пригласили в «Наши дела». Нажмите кнопку, чтобы присоединиться.";
+      reply = "Вас пригласили в «На двоих». Нажмите кнопку, чтобы присоединиться.";
     } else {
-      reply = "«Наши дела» — общие задачи для двоих. Нажмите кнопку, чтобы открыть.";
+      reply = "«На двоих» — общие задачи, календарь и вишлист для пары. Нажмите кнопку, чтобы открыть.";
     }
   } else {
-    reply = "Откройте «Наши дела» кнопкой ниже.";
+    reply = "Откройте «На двоих» кнопкой ниже.";
   }
 
   await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {

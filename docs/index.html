@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Наши дела</title>
+<title>На двоих</title>
 <meta name="theme-color" content="#2481cc">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -620,7 +620,7 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
 <div class="app" id="app">
   <header class="top">
     <div class="top-row">
-      <h1>Наши дела</h1>
+      <h1>На двоих</h1>
       <div class="top-actions">
         <button class="viewer" id="viewer" type="button" aria-label="Настройки и приглашение"></button>
         <button class="theme" id="theme" type="button"></button>
@@ -1673,9 +1673,9 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
   }
 
   async function boot() {
-    gateCard('Наши дела', 'Загрузка…', []);
+    gateCard('На двоих', 'Загрузка…', []);
     if (!tg || !tg.initData) {
-      gateCard('Откройте через Telegram', 'Это Telegram Mini App. Найдите своего бота в Telegram и нажмите кнопку «Открыть «Наши дела»».', []);
+      gateCard('Откройте через Telegram', 'Это Telegram Mini App. Найдите своего бота в Telegram и нажмите кнопку «Открыть «На двоих»».', []);
       return;
     }
     if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY || /ВСТАВЬТЕ/.test(cfg.SUPABASE_URL + cfg.SUPABASE_ANON_KEY)) {
@@ -1741,7 +1741,7 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
       ]);
       return;
     }
-    gateCard('Наши дела', 'Общие задачи для двоих. Выберите свой цвет, а потом отправьте приглашение партнёру.', [
+    gateCard('На двоих', 'Общие задачи для пары. Выберите свой цвет, а потом отправьте приглашение партнёру.', [
       { t: 'Я синий', cls: 'him', fn: function () { createCouple('him'); } },
       { t: 'Я розовый', cls: 'her', fn: function () { createCouple('her'); } }
     ]);
@@ -2889,8 +2889,8 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
   function exitGuest() {
     guest = null;
     document.body.classList.remove('guest-mode');
-    document.querySelector('.top h1').textContent = 'Наши дела';
-    gateCard('Наши дела', 'Загрузка…', []);
+    document.querySelector('.top h1').textContent = 'На двоих';
+    gateCard('На двоих', 'Загрузка…', []);
     loadMe().catch(function (e) { console.error(e); gateCard('Не удалось войти', 'Проверьте интернет и попробуйте ещё раз.', [{ t: 'Повторить', fn: boot }]); });
   }
   function renderGuest() {
