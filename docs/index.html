@@ -149,12 +149,12 @@ h1 { font-family: var(--font-display); font-weight: 600; font-size: 20px; letter
 .av.ph { color: transparent; }
 .av.ph.him { box-shadow: 0 0 0 1.5px var(--him); }
 .av.ph.her { box-shadow: 0 0 0 1.5px var(--her); }
-.av.mini { width: 16px; height: 16px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 9px; font-weight: 600; color: var(--on-bright); flex: none; vertical-align: -3px; }
-.av.mini.ph { color: transparent; }
+.av.avm { width: 16px; height: 16px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 9px; font-weight: 600; color: var(--on-bright); flex: none; vertical-align: -3px; }
+.av.avm.ph { color: transparent; }
 .av-pair { display: inline-flex; flex: none; vertical-align: -3px; }
 .av-pair .av + .av { margin-left: -5px; }
 .av-pair .av.ph { box-shadow: 0 0 0 1.5px var(--surface); }
-.cm > .av.mini, .cm > .dot { margin-right: 6px; }
+.cm > .av.avm, .cm > .dot { margin-right: 6px; }
 
 /* Нижняя навигация */
 .bnav {
@@ -240,6 +240,12 @@ h1 { font-family: var(--font-display); font-weight: 600; font-size: 20px; letter
 .who.him { background: var(--him-soft); color: var(--him); }
 .who.her { background: var(--her-soft); color: var(--her); }
 .who.both { background: var(--both-soft); color: var(--both); }
+/* Фото вместо плашки с именем в строке задачи: круг 20px без цветной обводки, у пары — разделитель цветом карточки */
+.meta > .who-ph { gap: 0; }
+.who-ph .av.avm { width: 20px; height: 20px; box-shadow: none; vertical-align: middle; }
+.who-ph .av-pair .av + .av { margin-left: -7px; box-shadow: 0 0 0 2px var(--surface); }
+.task.open .who-ph .av-pair .av + .av { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 4%, var(--surface)); }
+.task.done .who-ph { opacity: .6; }
 .pr.p1 { color: var(--p1); }
 .pr.p2 { color: var(--p2); }
 .pr.p3 { color: var(--p3); }
@@ -547,7 +553,7 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
 .wl-res { position: absolute; top: 13px; right: 13px; display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 3px 8px; font-size: 11.5px; font-weight: 600; background: var(--her); color: var(--on-bright); }
 .wl-res .ic { width: 12px; height: 12px; }
 .wl-res.wa { padding-left: 3px; }
-.wl-res .av.mini { box-shadow: none; }
+.wl-res .av.avm { box-shadow: none; }
 .wl-res.taken { background: var(--surface); color: var(--muted); border: 1px solid var(--line); }
 .wl-res.grp { background: var(--both); }
 .wl-res.hid { background: var(--surface); color: var(--muted); border: 1px dashed var(--line); }
@@ -1002,9 +1008,9 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
   /* Значок человека в строках: мини-фото, если оно есть, иначе цветная точка, как раньше */
   function hasPhoto(k) { return !!PHOTO[k] && PHC[PHOTO[k]] !== 'fail'; }
   function pdot(k) {
-    if ((k === 'him' || k === 'her') && hasPhoto(k)) return slotAv(k, 'mini');
+    if ((k === 'him' || k === 'her') && hasPhoto(k)) return slotAv(k, 'avm');
     if (k === 'both' && hasPhoto('him') && hasPhoto('her')) {
-      var p = el('span', 'av-pair'); p.appendChild(slotAv('him', 'mini')); p.appendChild(slotAv('her', 'mini')); return p;
+      var p = el('span', 'av-pair'); p.appendChild(slotAv('him', 'avm')); p.appendChild(slotAv('her', 'avm')); return p;
     }
     return el('span', 'dot ' + k);
   }
@@ -1082,9 +1088,16 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
     body.setAttribute('aria-expanded', String(isOpen));
     body.appendChild(el('span', 'title', t.title));
     var meta = el('span', 'meta');
-    var who = el('span', 'who ' + t.who);
-    who.appendChild(pdot(t.who));
-    who.appendChild(document.createTextNode(NAMES[t.who]));
+    var who;
+    if (t.who === 'both' ? hasPhoto('him') && hasPhoto('her') : hasPhoto(t.who)) {
+      // Есть фото: показываем только его, без плашки с именем (имя — во всплывающей подсказке)
+      who = el('span', 'who-ph'); who.appendChild(pdot(t.who));
+      who.title = NAMES[t.who]; who.setAttribute('aria-label', NAMES[t.who]);
+    } else {
+      who = el('span', 'who ' + t.who);
+      who.appendChild(pdot(t.who));
+      who.appendChild(document.createTextNode(NAMES[t.who]));
+    }
     meta.appendChild(who);
     if (t.priv) meta.appendChild(metaItem('priv', IC2.lock, 'Видна только вам'));
     if (showDate && t.date) meta.appendChild(el('span', 'late-date', shortDate(t.date)));
@@ -2692,7 +2705,7 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
     if (who.length) {
       r.classList.add('wa');
       var pr = el('span', 'av-pair');
-      who.forEach(function (c) { pr.appendChild(avatar('gst mini', c.name, c.photo)); });
+      who.forEach(function (c) { pr.appendChild(avatar('gst avm', c.name, c.photo)); });
       r.appendChild(pr);
     } else r.innerHTML = icon;
     r.appendChild(document.createTextNode(t)); b.appendChild(r);
