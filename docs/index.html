@@ -4,6 +4,7 @@
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://xkhzvaatmhjkhzfaylei.supabase.co" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@500;600&display=swap">
 <style>
 /* Макет: узкая колонка как в Telegram Mini App. Сверху четыре вкладки и фильтры, внизу плавающая кнопка «Добавить». Подробности задачи раскрываются прямо в строке. */
@@ -1685,6 +1686,30 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
     loadPhoto(PHOTO.him); loadPhoto(PHOTO.her);
   }
 
+  /* Пока сессия ставится, supabase-js подписывал бы запросы ключом anon; подставляем токен из tg-auth.
+     Запросы к самой авторизации не трогаем. */
+  var bootToken = '', BOOT = null, sessReady = Promise.resolve();
+  function authFetch(input, init) {
+    var u = typeof input === 'string' ? input : (input && input.url) || '';
+    if (bootToken && u.indexOf('/auth/v1/') < 0) {
+      var h = new Headers((init && init.headers) || (input && input.headers) || undefined);
+      if (h.get('Authorization') === 'Bearer ' + cfg.SUPABASE_ANON_KEY) {
+        h.set('Authorization', 'Bearer ' + bootToken);
+        init = Object.assign({}, init, { headers: h });
+      }
+    }
+    return fetch(input, init);
+  }
+  function jwtSub(t) {
+    try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || ''; } catch (e) { return ''; }
+  }
+  /* Перерисовать, если человек сейчас ничего не вводит и не держит открытым окно */
+  function softRender() {
+    var a = document.activeElement;
+    if ((a && a.tagName === 'INPUT' && a.value) || !scrim.hidden || settingsEl || wlSheet) return;
+    renderAll();
+  }
+
   async function boot() {
     gateCard('На двоих', 'Загрузка…', []);
     if (!tg || !tg.initData) {
@@ -1696,17 +1721,22 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
       return;
     }
     try {
-      sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: true, detectSessionInUrl: false } });
+      sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: true, detectSessionInUrl: false }, global: { fetch: authFetch } });
+      // Простой запрос (text/plain, без своих заголовков): браузеру не нужен предварительный CORS-запрос
       var r = await fetch(cfg.SUPABASE_URL + '/functions/v1/tg-auth', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', apikey: cfg.SUPABASE_ANON_KEY },
+        headers: { 'Content-Type': 'text/plain' },
         body: JSON.stringify({ initData: tg.initData })
       });
       if (!r.ok) throw new Error('auth ' + r.status);
       var sess = await r.json();
-      var st = await sb.auth.setSession({ access_token: sess.access_token, refresh_token: sess.refresh_token });
-      if (st.error) throw st.error;
-      if (st.data && st.data.user) myUid = st.data.user.id;
+      bootToken = sess.access_token;
+      myUid = jwtSub(sess.access_token) || myUid;
+      BOOT = sess.boot || null;
+      // Сессию ставим параллельно: пока она проверяется, запросы уходят с тем же токеном через authFetch
+      sessReady = sb.auth.setSession({ access_token: sess.access_token, refresh_token: sess.refresh_token })
+        .then(function (st) { if (st.error) console.error(st.error); else if (st.data && st.data.user) myUid = st.data.user.id; })
+        .catch(function (e) { console.error(e); });
       var qs = new URLSearchParams(location.search), sp = sess.start_param || '';
       guestToken = qs.get('w') || (/^w_/.test(sp) ? sp.slice(2) : '');
       inviteCode = qs.get('code') || (/^w_/.test(sp) ? '' : sp);
@@ -1718,9 +1748,13 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
   }
 
   async function loadMe() {
-    var r = await sb.rpc('me');
-    if (r.error) throw r.error;
-    me = r.data;
+    var pre = BOOT; BOOT = null;
+    if (pre) me = pre.me;
+    else {
+      var r = await sb.rpc('me');
+      if (r.error) throw r.error;
+      me = r.data;
+    }
     // Ссылка на чужой (или свой) вишлист
     if (guestToken) {
       var tok = guestToken; guestToken = '';
@@ -1739,12 +1773,16 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
       onboarding(); return;
     }
     applyMe();
-    await loadAll();
-    startRealtime();
+    // Задачи показываем сразу; вишлист догружается следом (ждём его, только если открываем сразу вишлист)
+    // async-функция развернула бы обещание, поэтому вишлист приходит в обёртке { wl }
+    var got = await loadAll(pre && pre.tasks ? pre : null), wl = (got && got.wl) || Promise.resolve();
+    if (tab === 'wish') await wl;
     ready = true;
     gate.hidden = true;
     renderAll();
     if (justCreated) { justCreated = false; openSettings(); }
+    if (tab !== 'wish') wl.then(function () { if (ready) softRender(); });
+    sessReady.then(startRealtime);
   }
 
   function onboarding() {
@@ -1795,8 +1833,8 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
     if (t.priv) p.private = true;
     return p;
   }
-  async function loadAll() {
-    var res = await Promise.all([
+  async function loadAll(pre) {
+    var res = pre ? [{ data: pre.lists }, { data: pre.tasks }, { data: pre.comments }] : await Promise.all([
       sb.from('lists').select('*').order('created_at'),
       sb.from('tasks').select('*').order('created_at'),
       sb.from('comments').select('*').order('created_at')
@@ -1811,7 +1849,9 @@ input[type="date"]::-webkit-datetime-edit, input[type="time"]::-webkit-datetime-
     snap = {}; listSnap = {};
     tasks.forEach(function (t) { snap[t.id] = JSON.stringify(taskPayload(t)); });
     lists.forEach(function (l) { listSnap[l.id] = 1; });
-    try { await wlLoad(); } catch (e) { console.error(e); }
+    var wl = Promise.resolve().then(wlLoad).catch(function (e) { console.error(e); });
+    if (pre) return { wl: wl };
+    await wl;
   }
 
   /* Запись: сравниваем состояние с последним сохранённым и отправляем разницу */

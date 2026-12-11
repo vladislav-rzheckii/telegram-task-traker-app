@@ -86,9 +86,35 @@ Deno.serve(async (req) => {
     if (rt?.waitUntil) rt.waitUntil(job); else await job;
   }
 
+  // 4. Стартовые данные сразу в ответе: профиль пары, списки, задачи, комментарии.
+  //    Запросы идут от имени самого пользователя (его токен, обычные правила RLS), но рядом с базой,
+  //    поэтому приложению не нужно ждать ещё несколько обращений к серверу. Ошибка — просто без них.
+  const access = data.session!.access_token;
+  let boot: Record<string, unknown> | null = null;
+  try {
+    const db = createClient(url, anonKey, {
+      auth: { persistSession: false },
+      global: { headers: { Authorization: `Bearer ${access}` } },
+    });
+    const [me, lists, tasks, comments] = await Promise.all([
+      db.rpc("me"),
+      db.from("lists").select("*").order("created_at"),
+      db.from("tasks").select("*").order("created_at"),
+      db.from("comments").select("*").order("created_at"),
+    ]);
+    if (!me.error && !lists.error && !tasks.error && !comments.error) {
+      boot = { me: me.data, lists: lists.data, tasks: tasks.data, comments: comments.data };
+    } else {
+      console.error("boot", me.error?.message || lists.error?.message || tasks.error?.message || comments.error?.message);
+    }
+  } catch (e) {
+    console.error("boot", e);
+  }
+
   return json({
-    access_token: data.session!.access_token,
+    access_token: access,
     refresh_token: data.session!.refresh_token,
     start_param: params.get("start_param") ?? null,
+    boot,
   });
 });
